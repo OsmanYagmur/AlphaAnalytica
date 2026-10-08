@@ -3,14 +3,14 @@ import { formatSeriesValue, formatTL, formatTLShort, formatYearMonth } from '../
 
 export const CHART_COLORS = {
   navy: '#12233D',
-  petrol: '#1F6F6B',
-  petrolLight: '#6FA8A4',
-  grid: '#ECEAE4',
-  axis: '#8A91A0',
+  petrol: '#27559B',
+  petrolLight: '#7FA3D6',
+  grid: '#E8EBE5',
+  axis: '#8A929D',
 }
 
 const tooltipStyle = {
-  border: '1px solid #E3E1DA',
+  border: '1px solid #DFE2DC',
   borderRadius: 4,
   boxShadow: '0 4px 16px rgb(18 35 61 / 0.08)',
   fontSize: 12,
@@ -37,7 +37,7 @@ export function Sparkline({ values, months, height = 44 }: SparklineProps) {
             labelFormatter={(m) => formatYearMonth(String(m))}
             formatter={(v) => [formatSeriesValue(Number(v)), '']}
             separator=""
-            labelStyle={{ color: '#5B6475' }}
+            labelStyle={{ color: '#56606E' }}
           />
           <XAxis dataKey="m" hide />
           <Line type="monotone" dataKey="v" stroke={CHART_COLORS.petrol} strokeWidth={1.5} dot={false} isAnimationActive={false} />
@@ -65,12 +65,12 @@ export function SeasonalityChart({ months, expected, actual }: SeasonalityChartP
             dataKey="m"
             tickFormatter={(m) => formatYearMonth(String(m))}
             tick={{ fontSize: 11, fill: CHART_COLORS.axis }}
-            axisLine={{ stroke: '#E3E1DA' }}
+            axisLine={{ stroke: '#DFE2DC' }}
             tickLine={false}
           />
           <YAxis
             tickFormatter={(v) => formatTLShort(Number(v)).replace(' ₺', '')}
-            tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Mono' }}
+            tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }}
             axisLine={false}
             tickLine={false}
             width={64}
@@ -83,7 +83,7 @@ export function SeasonalityChart({ months, expected, actual }: SeasonalityChartP
           <Legend
             iconType="plainline"
             wrapperStyle={{ fontSize: 12 }}
-            formatter={(name) => (name === 'expected' ? 'Beklenen (sezon profiline göre)' : 'Gerçekleşen')}
+            formatter={(name) => <span style={{ color: '#56606E' }}>{name === 'expected' ? 'Beklenen (sezon profiline göre)' : 'Gerçekleşen'}</span>}
           />
           <Line type="monotone" dataKey="expected" stroke={CHART_COLORS.petrolLight} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} />
           <Line type="monotone" dataKey="actual" stroke={CHART_COLORS.navy} strokeWidth={2} dot={{ r: 2.5, fill: CHART_COLORS.navy }} isAnimationActive={false} />

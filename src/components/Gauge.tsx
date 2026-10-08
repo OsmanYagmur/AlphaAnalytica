@@ -20,7 +20,7 @@ export function Gauge({ score, label = 'Nihai Skor', size = 184 }: GaugeProps) {
 
   return (
     <svg width={size} height={size * 0.62} viewBox="0 0 200 124" role="img" aria-label={`${label}: ${formatScore(score)}`}>
-      <path d={track} fill="none" stroke="#E3E1DA" strokeWidth="12" strokeLinecap="butt" />
+      <path d={track} fill="none" stroke="#DFE2DC" strokeWidth="12" strokeLinecap="butt" />
       {value && <path d={value} fill="none" stroke="#12233D" strokeWidth="12" strokeLinecap="butt" />}
       {[0, 25, 50, 75, 100].map((t) => {
         const a = Math.PI * (1 - t / 100)
@@ -36,16 +36,16 @@ export function Gauge({ score, label = 'Nihai Skor', size = 184 }: GaugeProps) {
           />
         )
       })}
-      <text x={cx} y={cy - 14} textAnchor="middle" className="num" fontSize="30" fontWeight="600" fill="#12233D" fontFamily="IBM Plex Mono">
+      <text x={cx} y={cy - 14} textAnchor="middle" className="num" fontSize="30" fontWeight="600" fill="#12233D" fontFamily="IBM Plex Sans">
         {formatScore(score)}
       </text>
-      <text x={cx} y={cy + 6} textAnchor="middle" fontSize="10" fill="#5B6475" fontFamily="IBM Plex Sans">
+      <text x={cx} y={cy + 6} textAnchor="middle" fontSize="10" fill="#56606E" fontFamily="IBM Plex Sans">
         {label}
       </text>
-      <text x={cx - r} y={cy + 20} textAnchor="middle" fontSize="9" fill="#8A91A0" fontFamily="IBM Plex Mono">
+      <text x={cx - r} y={cy + 20} textAnchor="middle" fontSize="9" fill="#8A929D" fontFamily="IBM Plex Sans">
         0
       </text>
-      <text x={cx + r} y={cy + 20} textAnchor="middle" fontSize="9" fill="#8A91A0" fontFamily="IBM Plex Mono">
+      <text x={cx + r} y={cy + 20} textAnchor="middle" fontSize="9" fill="#8A929D" fontFamily="IBM Plex Sans">
         100
       </text>
     </svg>

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Briefcase, ClipboardCheck, Lock } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { CornerLabels, DemoDataTag, ROLE_HOME } from '../components/AppShell'
 import { Logo } from '../components/Logo'
@@ -12,27 +12,27 @@ function enter(role: Role) {
   navigate(ROLE_HOME[role])
 }
 
-function RoleCard({ role, title, description, icon: Icon }: { role: Role; title: string; description: string; icon: typeof Briefcase }) {
+const ROW = 'grid w-full items-center gap-x-8 gap-y-2 border-b border-line px-1 py-5 text-left sm:grid-cols-[minmax(0,1fr)_auto] sm:px-3'
+
+function RoleRow({ role, title, description }: { role: Role; title: string; description: string }) {
   return (
-    <button
-      type="button"
-      onClick={() => enter(role)}
-      className="group flex flex-col rounded-lg border border-line bg-surface p-6 text-left shadow-card transition-colors hover:border-navy"
-    >
-      <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent-soft text-accent">
-        <Icon size={20} />
-      </span>
-      <h2 className="mt-5 text-base font-semibold text-navy">{title}</h2>
-      <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted">{description}</p>
-      <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
-        Demo girişi
-        <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
-      </span>
-    </button>
+    <li>
+      <button type="button" onClick={() => enter(role)} className={cx(ROW, 'group transition-colors hover:bg-surface')}>
+        <span>
+          <span className="block text-lg font-semibold text-navy">{title}</span>
+          <span className="mt-1 block text-sm leading-relaxed text-muted">{description}</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+          Demo girişi
+          <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </button>
+    </li>
   )
 }
 
-function ModelManagerCard() {
+/** Model Yöneticisi yetkili erişimdir: satır, PIN girişine açılır. */
+function ModelManagerRow() {
   const [open, setOpen] = useState(false)
   const [pin, setPin] = useState('')
   const [error, setError] = useState(false)
@@ -47,58 +47,65 @@ function ModelManagerCard() {
     }
   }
 
-  return (
-    <div className="flex flex-col rounded-lg border border-[#22344f] bg-sidebar p-6 text-left shadow-card">
-      <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[#1b2c46] text-[#4FA39C]">
-        <Lock size={20} />
-      </span>
-      <h2 className="mt-5 text-base font-semibold text-white">Model Yöneticisi</h2>
-      <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[#9aa7ba]">
-        Formüller, ağırlıklar ve eşikler; etki simülasyonu ve sürümleme. Yetkili erişim.
-      </p>
-      {open ? (
-        <form onSubmit={submit} className="mt-6">
-          <label className="mb-1.5 block text-xs text-[#9aa7ba]" htmlFor="pin">
-            Demo PIN
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="pin"
-              autoFocus
-              inputMode="numeric"
-              maxLength={4}
-              value={pin}
-              onChange={(e) => {
-                setPin(e.target.value.replace(/\D/g, ''))
-                setError(false)
-              }}
-              className={cx(
-                'num h-9 w-full rounded-md border bg-[#13233a] px-3 text-center text-base tracking-[0.5em] text-white focus:outline-none',
-                error ? 'border-negative' : 'border-[#2a3f5e] focus:border-[#4FA39C]',
-              )}
-              aria-invalid={error}
-            />
-            <button type="submit" className="h-9 rounded-md bg-accent px-4 text-sm font-medium text-white hover:bg-[#195c59]">
-              Giriş
-            </button>
-          </div>
-          <p className={cx('mt-1.5 text-xs', error ? 'text-[#e08b83]' : 'text-transparent')}>PIN hatalı. Tekrar deneyin.</p>
-        </form>
-      ) : (
-        <button type="button" onClick={() => setOpen(true)} className="mt-6 inline-flex items-center gap-1.5 text-left text-sm font-medium text-[#4FA39C]">
-          PIN ile giriş
-          <ArrowRight size={15} />
+  const text = (
+    <span>
+      <span className="block text-lg font-semibold text-navy">Model Yöneticisi</span>
+      <span className="mt-1 block text-sm leading-relaxed text-muted">Formüller, ağırlıklar ve eşikler; etki simülasyonu ve sürümleme. Yetkili erişim.</span>
+    </span>
+  )
+
+  if (!open) {
+    return (
+      <li>
+        <button type="button" onClick={() => setOpen(true)} className={cx(ROW, 'group transition-colors hover:bg-surface')}>
+          {text}
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+            PIN ile giriş
+            <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+          </span>
         </button>
-      )}
-    </div>
+      </li>
+    )
+  }
+  return (
+    <li className={ROW}>
+      {text}
+      <form onSubmit={submit}>
+        <label className="mb-1.5 block text-xs text-muted" htmlFor="pin">
+          Demo PIN
+        </label>
+        <div className="flex gap-2">
+          <input
+            id="pin"
+            autoFocus
+            inputMode="numeric"
+            maxLength={4}
+            value={pin}
+            onChange={(e) => {
+              setPin(e.target.value.replace(/\D/g, ''))
+              setError(false)
+            }}
+            className={cx('num h-10 w-32 rounded-md border bg-surface px-3 text-center text-base tracking-[0.4em] text-navy focus:outline-none', error ? 'border-negative' : 'border-line focus:border-navy')}
+            aria-invalid={error}
+            aria-describedby="pin-error"
+          />
+          <button type="submit" className="h-10 rounded-md bg-navy px-4 text-sm font-medium text-white transition-colors hover:bg-navy-soft">
+            Giriş
+          </button>
+        </div>
+        <p id="pin-error" className={cx('mt-1.5 text-xs', error ? 'text-negative' : 'invisible')}>
+          PIN hatalı. Tekrar deneyin.
+        </p>
+      </form>
+    </li>
   )
 }
 
 export function Login() {
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="flex min-h-screen flex-col bg-canvas">
       <div className="absolute left-4 top-4">
-        <button type="button" onClick={() => navigate('/')} className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-sm text-muted hover:bg-subtle hover:text-ink">
+        <button type="button" onClick={() => navigate('/')} className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-sm text-muted transition-colors hover:text-navy">
           <ArrowLeft size={15} />
           Tanıtım sayfası
         </button>
@@ -106,27 +113,16 @@ export function Login() {
       <div className="absolute right-4 top-4">
         <DemoDataTag />
       </div>
-      <div className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-4 py-16 sm:px-6">
-        <div className="flex flex-col items-center text-center">
-          <Logo size="xl" tone="dark" />
-          <p className="mt-6 text-lg text-ink sm:text-xl">Dinamik Bilançolar ile Risk Analizi</p>
-          <p className="mt-1.5 text-sm text-muted sm:text-base">Alternatif veriyle desteklenen risk değerlendirme platformu</p>
-        </div>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          <RoleCard
-            role="tahsis"
-            title="Tahsis Yöneticisi"
-            description="Başvuru kuyruğu, firma değerlendirmesi, sistem önerisi ve kredi kararı."
-            icon={ClipboardCheck}
-          />
-          <RoleCard
-            role="portfoy"
-            title="Portföy Yöneticisi"
-            description="Portföy özeti, not ve sektör dağılımı, erken uyarı takibi ve karar detayları."
-            icon={Briefcase}
-          />
-          <ModelManagerCard />
-        </div>
+      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-5 py-20 sm:px-8">
+        <Logo size="xl" tone="dark" />
+        <p className="mt-7 text-xl text-navy sm:text-2xl">Dinamik Bilançolar ile Risk Analizi</p>
+        <p className="mt-1.5 text-[0.9375rem] text-muted sm:text-base">Alternatif veriyle desteklenen risk değerlendirme platformu</p>
+        <h1 className="mt-12 border-b border-navy pb-3 text-sm text-muted">Demoya hangi rolle girmek istersiniz?</h1>
+        <ul>
+          <RoleRow role="tahsis" title="Tahsis Yöneticisi" description="Başvuru kuyruğu, firma değerlendirmesi, sistem önerisi ve kredi kararı." />
+          <RoleRow role="portfoy" title="Portföy Yöneticisi" description="Portföy özeti, not ve sektör dağılımı, erken uyarı takibi ve karar detayları." />
+          <ModelManagerRow />
+        </ul>
       </div>
       <CornerLabels />
     </div>

@@ -59,7 +59,7 @@ function SourceLine({ item }: { item: MarketIntelItem }) {
 
 function CreditImplication({ text }: { text: string }) {
   return (
-    <div className="rounded-md border border-[#c8dedc] bg-accent-soft px-4 py-3">
+    <div className="rounded-md border border-[#cbd8ec] bg-accent-soft px-4 py-3">
       <p className="label-caps mb-1 text-accent">Kredi açısından ne anlama geliyor</p>
       <p className="text-sm leading-relaxed text-ink">{text}</p>
     </div>

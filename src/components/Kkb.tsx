@@ -11,7 +11,7 @@ import { Badge, Card, cx } from './ui'
 
 export const FOLLOW_UP_LABELS: Record<KkbFollowUp, string> = { none: 'Yok', legal: 'Yasal takipte' }
 
-const tooltipStyle = { border: '1px solid #E3E1DA', borderRadius: 4, fontSize: 12, fontFamily: 'IBM Plex Sans' }
+const tooltipStyle = { border: '1px solid #DFE2DC', borderRadius: 4, fontSize: 12, fontFamily: 'IBM Plex Sans' }
 
 /** "KKB entegrasyonu – simülasyon verisi" etiketi. */
 export function KkbSimLabel({ className }: { className?: string }) {
@@ -64,8 +64,8 @@ function RiskTrendChart({ k }: { k: KkbSnapshot }) {
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 8 }}>
           <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-          <XAxis dataKey="m" tickFormatter={(m) => formatYearMonth(String(m))} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={{ stroke: '#E3E1DA' }} tickLine={false} minTickGap={16} />
-          <YAxis tickFormatter={(v) => formatTLShort(Number(v)).replace(' ₺', '')} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Mono' }} axisLine={false} tickLine={false} width={64} />
+          <XAxis dataKey="m" tickFormatter={(m) => formatYearMonth(String(m))} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={{ stroke: '#DFE2DC' }} tickLine={false} minTickGap={16} />
+          <YAxis tickFormatter={(v) => formatTLShort(Number(v)).replace(' ₺', '')} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} width={64} />
           <Tooltip contentStyle={tooltipStyle} labelFormatter={(m) => formatYearMonth(String(m))} formatter={(v, name) => [formatTL(Number(v)), name === 'cash' ? 'Nakdi risk' : 'Gayrinakdi risk']} />
           <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} formatter={(name) => (name === 'cash' ? 'Nakdi risk' : 'Gayrinakdi risk')} />
           <Area type="monotone" dataKey="cash" stackId="r" stroke={CHART_COLORS.navy} fill={CHART_COLORS.navy} fillOpacity={0.18} strokeWidth={1.5} isAnimationActive={false} />
@@ -83,12 +83,12 @@ function DelayChart({ k }: { k: KkbSnapshot }) {
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
           <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-          <XAxis dataKey="m" tickFormatter={(m) => formatYearMonth(String(m))} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={{ stroke: '#E3E1DA' }} tickLine={false} minTickGap={16} />
-          <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Mono' }} axisLine={false} tickLine={false} width={44} />
-          <Tooltip cursor={{ fill: '#F1EFE9' }} contentStyle={tooltipStyle} labelFormatter={(m) => formatYearMonth(String(m))} formatter={(v) => [`${v} gün`, 'En yüksek gecikme']} />
+          <XAxis dataKey="m" tickFormatter={(m) => formatYearMonth(String(m))} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={{ stroke: '#DFE2DC' }} tickLine={false} minTickGap={16} />
+          <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} width={44} />
+          <Tooltip cursor={{ fill: '#ECEEE8' }} contentStyle={tooltipStyle} labelFormatter={(m) => formatYearMonth(String(m))} formatter={(v) => [`${v} gün`, 'En yüksek gecikme']} />
           <Bar dataKey="days" radius={[2, 2, 0, 0]} maxBarSize={18} isAnimationActive={false}>
             {data.map((d) => (
-              <Cell key={d.m} fill={d.days === 0 ? '#E3E1DA' : d.days >= 90 ? '#B42318' : '#B7791F'} />
+              <Cell key={d.m} fill={d.days === 0 ? '#DFE2DC' : d.days >= 90 ? '#B42318' : '#B7791F'} />
             ))}
           </Bar>
         </BarChart>

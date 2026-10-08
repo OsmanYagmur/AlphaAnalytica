@@ -34,10 +34,10 @@ function ScoreTrendChart({ view }: { view: FirmView }) {
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
           <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-          <XAxis dataKey="month" tickFormatter={(m) => formatYearMonth(String(m))} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={{ stroke: '#E3E1DA' }} tickLine={false} />
-          <YAxis domain={[lo, hi]} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Mono' }} axisLine={false} tickLine={false} />
+          <XAxis dataKey="month" tickFormatter={(m) => formatYearMonth(String(m))} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={{ stroke: '#DFE2DC' }} tickLine={false} />
+          <YAxis domain={[lo, hi]} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
           <Tooltip
-            contentStyle={{ fontSize: 12, borderRadius: 4, border: '1px solid #E3E1DA' }}
+            contentStyle={{ fontSize: 12, borderRadius: 4, border: '1px solid #DFE2DC' }}
             labelFormatter={(m) => formatYearMonth(String(m))}
             formatter={(v, _n, item) => [`${formatScore(Number(v))} · ${(item.payload as { grade: string }).grade}`, 'Skor · Not']}
           />
@@ -278,7 +278,7 @@ export function PortfolioFirmDetail({ firmId }: { firmId: string }) {
     >
       <div className="space-y-4">
         {oldModel && (
-          <div className="flex items-start gap-2 rounded-md border border-[#c8dedc] bg-accent-soft px-4 py-2.5 text-[0.8125rem] text-ink">
+          <div className="flex items-start gap-2 rounded-md border border-[#cbd8ec] bg-accent-soft px-4 py-2.5 text-[0.8125rem] text-ink">
             <Info size={15} className="mt-0.5 shrink-0 text-accent" />
             <span>
               Karar {d.modelVersion} modeliyle verildi, güncel model önerisi: <span className="num font-medium">{ev.limit.limit > 0 ? formatTL(ev.limit.limit) : 'limit yok'}</span> (not{' '}

@@ -93,9 +93,9 @@ export function PortfolioSummary() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={gradeData} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
                 <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-                <XAxis dataKey="grade" tick={{ fontSize: 12, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Mono' }} axisLine={{ stroke: '#E3E1DA' }} tickLine={false} />
+                <XAxis dataKey="grade" tick={{ fontSize: 12, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={{ stroke: '#DFE2DC' }} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={false} tickLine={false} />
-                <Tooltip cursor={{ fill: '#F1EFE9' }} formatter={(v) => [`${v} firma`, 'Adet']} contentStyle={{ fontSize: 12, borderRadius: 4, border: '1px solid #E3E1DA' }} />
+                <Tooltip cursor={{ fill: '#ECEEE8' }} formatter={(v) => [`${v} firma`, 'Adet']} contentStyle={{ fontSize: 12, borderRadius: 4, border: '1px solid #DFE2DC' }} />
                 <Bar dataKey="count" fill={CHART_COLORS.navy} radius={[2, 2, 0, 0]} maxBarSize={44} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>

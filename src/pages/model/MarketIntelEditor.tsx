@@ -95,7 +95,7 @@ export function ModelMarketIntel() {
 
   return (
     <ModelShell title="Piyasa İstihbaratı" impactPanel={false}>
-      <div className="mb-4 flex items-start gap-2 rounded-md border border-[#c8dedc] bg-accent-soft px-4 py-2.5 text-[0.8125rem] text-ink">
+      <div className="mb-4 flex items-start gap-2 rounded-md border border-[#cbd8ec] bg-accent-soft px-4 py-2.5 text-[0.8125rem] text-ink">
         <Info size={15} className="mt-0.5 shrink-0 text-accent" />
         <span>
           Piyasa istihbaratı bilgi amaçlıdır: kredi skorunu, notu ve limiti etkilemez ve model sürümlerine dahil değildir. Değişiklikler kaydedildiği anda Tahsis ve Portföy

@@ -1,4 +1,4 @@
-import { Activity, ArrowLeft, ArrowRight, Database, FileSpreadsheet, Landmark, TrendingDown, TrendingUp, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowRight, TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Gauge } from '../../components/Gauge'
 import { DataRow, GradeBadge, ScoreBar, cx } from '../../components/ui'
@@ -12,14 +12,6 @@ import { useFirmView } from '../../store/evaluations'
 import { FLOW_FIRM_ID, FLOW_STEPS } from './content'
 
 type StepId = (typeof FLOW_STEPS)[number]['id']
-
-const STEP_ICONS: Record<StepId, LucideIcon> = {
-  mizan: FileSpreadsheet,
-  alternatif: Database,
-  kkb: Landmark,
-  skor: Activity,
-  limit: Wallet,
-}
 
 function Stat({ label, value, tone }: { label: string; value: ReactNode; tone?: 'negative' | 'warning' }) {
   return (
@@ -124,7 +116,7 @@ function StepData({ step, evaluation: ev, config }: { step: StepId; evaluation: 
       if (!t || t.limit <= 0) return <p className="text-sm text-muted">Bu firma için limit önerilmiyor.</p>
       return (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-md border border-[#c8dedc] bg-accent-soft px-4 py-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-md border border-[#cbd8ec] bg-accent-soft px-4 py-3">
             <span className="text-sm text-ink">Önerilen limit</span>
             <span className="num text-xl font-semibold text-navy">{formatTL(t.limit)}</span>
           </div>
@@ -204,11 +196,9 @@ export function EvaluationFlow() {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-      <div role="tablist" aria-label="Değerlendirme akışı" aria-orientation="vertical" onKeyDown={onKeyDown} className="relative space-y-2 self-start">
-        <span aria-hidden className="absolute bottom-6 left-[1.9rem] top-6 w-px bg-line" />
+    <div className="grid gap-x-8 gap-y-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+      <div role="tablist" aria-label="Değerlendirme akışı" aria-orientation="vertical" onKeyDown={onKeyDown} className="self-start border-t border-line">
         {FLOW_STEPS.map((s, i) => {
-          const Icon = STEP_ICONS[s.id]
           const selected = i === active
           return (
             <button
@@ -228,55 +218,47 @@ export function EvaluationFlow() {
                 if (!window.matchMedia('(min-width: 64rem)').matches) panel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }}
               className={cx(
-                'group relative flex w-full items-start gap-3 rounded-md border px-4 py-3 text-left transition-colors lg:py-4',
-                selected ? 'border-navy bg-navy text-white shadow-pop' : 'border-line bg-surface hover:border-navy-soft hover:bg-canvas',
+                'group flex w-full items-baseline gap-4 border-b px-4 py-3.5 text-left transition-colors lg:py-4',
+                selected ? 'border-navy bg-navy text-white' : 'border-line hover:bg-surface',
               )}
             >
-              <span
-                className={cx(
-                  'relative flex h-7 w-7 shrink-0 items-center justify-center rounded-md border',
-                  selected ? 'border-[#2a3f5e] bg-[#1b2c46] text-[#9fd3cd]' : 'border-line bg-surface text-accent group-hover:border-navy-soft',
-                )}
-              >
-                <Icon size={15} />
-              </span>
+              <span className={cx('num w-4 shrink-0 text-sm', selected ? 'text-[#b9ccea]' : 'text-faint')}>{i + 1}</span>
               <span className="min-w-0 flex-1">
-                <span className={cx('num block text-[0.6875rem]', selected ? 'text-[#9fd3cd]' : 'text-faint')}>{String(i + 1).padStart(2, '0')}</span>
-                <span className={cx('block text-sm font-semibold', selected ? 'text-white' : 'text-navy')}>{s.title}</span>
-                <span className={cx('mt-0.5 hidden text-xs leading-relaxed sm:block', selected ? 'text-[#b9c3d3]' : 'text-muted')}>{s.text}</span>
+                <span className={cx('block font-semibold', selected ? 'text-white' : 'text-navy')}>{s.title}</span>
+                <span className={cx('mt-0.5 hidden text-sm leading-relaxed sm:block', selected ? 'text-[#b9c3d3]' : 'text-muted')}>{s.text}</span>
               </span>
-              <ArrowRight size={16} className={cx('mt-1 hidden shrink-0 transition-transform lg:block', selected ? 'text-[#9fd3cd]' : 'text-faint opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100')} />
+              <ArrowRight size={16} className={cx('hidden shrink-0 self-center transition-transform lg:block', selected ? 'text-white' : 'text-faint opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100')} />
             </button>
           )
         })}
       </div>
 
-      <div ref={panel} id="flow-panel" role="tabpanel" aria-labelledby={`flow-tab-${step.id}`} className="flex min-w-0 scroll-mt-20 flex-col rounded-lg border border-line bg-surface shadow-card">
-        <div className="border-b border-line px-5 py-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="label-caps text-accent">
+      <div ref={panel} id="flow-panel" role="tabpanel" aria-labelledby={`flow-tab-${step.id}`} className="flex min-w-0 scroll-mt-20 flex-col rounded-lg border border-line bg-surface">
+        <div className="border-b border-line px-5 py-4 sm:px-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <p className="text-sm font-medium text-accent">
               Adım {active + 1} / {FLOW_STEPS.length}
             </p>
             <p className="text-xs text-muted">
-              Örnek: <span className="text-ink">{view.firm.name}</span> · demo verisi
+              Örnek: <span className="text-ink">{view.firm.name}</span>, demo verisi
             </p>
           </div>
-          <h4 className="mt-1.5 text-lg font-semibold text-navy">{step.title}</h4>
+          <h4 className="mt-2 text-lg font-semibold text-navy">{step.title}</h4>
           <p className="mt-1 text-sm leading-relaxed text-muted">{step.detail}</p>
         </div>
-        <div key={step.id} className="animate-fade-in flex-1 px-5 py-5">
+        <div key={step.id} className="animate-fade-in flex-1 px-5 py-5 sm:px-6">
           <StepData step={step.id} evaluation={view.evaluation} config={view.config} />
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3">
-          <button type="button" onClick={openInDemo} className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 sm:px-6">
+          <button type="button" onClick={openInDemo} className="group inline-flex items-center gap-1.5 text-sm font-medium text-accent">
             Bu adımı demoda aç
-            <ArrowRight size={15} />
+            <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
           </button>
           <div className="flex gap-1">
-            <button type="button" onClick={() => select(active - 1)} aria-label="Önceki adım" className="rounded-md border border-line p-1.5 text-muted hover:border-navy-soft hover:text-ink">
+            <button type="button" onClick={() => select(active - 1)} aria-label="Önceki adım" className="rounded-md border border-line p-1.5 text-muted transition-colors hover:border-navy hover:text-navy">
               <ArrowLeft size={15} />
             </button>
-            <button type="button" onClick={() => select(active + 1)} aria-label="Sonraki adım" className="rounded-md border border-line p-1.5 text-muted hover:border-navy-soft hover:text-ink">
+            <button type="button" onClick={() => select(active + 1)} aria-label="Sonraki adım" className="rounded-md border border-line p-1.5 text-muted transition-colors hover:border-navy hover:text-navy">
               <ArrowRight size={15} />
             </button>
           </div>

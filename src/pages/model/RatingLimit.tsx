@@ -28,8 +28,8 @@ function PdCurve() {
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
           <CartesianGrid stroke={CHART_COLORS.grid} />
-          <XAxis dataKey="s" type="number" domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]} tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Mono' }} axisLine={false} tickLine={false} />
-          <YAxis domain={[0, 100]} tickFormatter={(v) => `%${v}`} tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Mono' }} axisLine={false} tickLine={false} />
+          <XAxis dataKey="s" type="number" domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]} tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
+          <YAxis domain={[0, 100]} tickFormatter={(v) => `%${v}`} tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={{ fontSize: 11, borderRadius: 4 }} labelFormatter={(s) => `S = ${s}`} formatter={(v) => [`%${formatNumber(Number(v), 2)}`, 'PD']} />
           <Line type="monotone" dataKey="pd" stroke={CHART_COLORS.petrol} strokeWidth={2} dot={false} isAnimationActive={false} />
         </LineChart>

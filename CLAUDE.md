@@ -28,5 +28,6 @@ Tam şartname **SPEC.md** dosyasındadır. Aşama aşama ilerlenir; aşama liste
 
 ## Tasarım (özet — ayrıntı SPEC.md "TASARIM" bölümünde)
 - Banka iç kurumsal yazılımı görünümü. Mor/pembe gradyan, neon, glassmorphism, parlama, emoji YOK.
-- Zemin #F6F5F1, kart #FFFFFF, lacivert #12233D, kenar çubuğu #0E1B2E, metin #1D2433, ikincil #5B6475, çizgi #E3E1DA, vurgu #1F6F6B, olumlu #1E7B4F, uyarı #B7791F, olumsuz #B42318.
-- 8px ızgara, 1px çizgiler, köşe yuvarlama en fazla 6px, çok hafif gölge. Sayılar IBM Plex Mono, tabular rakamlar.
+- Renkler (R21): zemin #F5F6F2 (logo paketindeki kâğıt beyazı), kart #FFFFFF, lacivert #12233D (marka), kenar çubuğu #0E1B2E, metin #18202C, ikincil #56606E, çizgi #DFE2DC, vurgu #27559B (lacivertle aynı tonda mavi; turkuaz kullanılmaz), olumlu #1E7B4F, uyarı #B7791F, olumsuz #B42318. Belirteçler `src/index.css` içindedir.
+- 8px ızgara, 1px çizgiler, köşe yuvarlama en fazla 4px, kartlarda gölge yok (gölge yalnızca açılan pencerede). Sayılar IBM Plex Sans, tabular rakamlar; IBM Plex Mono yalnızca formüllerde. Küçük etiketler büyük harfe çevrilmez.
+- Tanıtım sayfası (R21): açık zemin, çizgilerle ayrılmış liste ve tablolar. Renkli kutu içinde ikon, ikonlu kart ızgarası, numaralı bölüm etiketi, hap biçimli rozet, ızgara desenli zemin ve kaydırınca beliren animasyon KULLANILMAZ.

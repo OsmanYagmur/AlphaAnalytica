@@ -105,7 +105,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
       </div>
 
       <nav className="flex-1 space-y-0.5 px-3 py-4">
-        {!presentation && <p className="px-3 pb-2 text-[0.625rem] font-semibold uppercase tracking-wider text-[#6d7a90]">{user.title}</p>}
+        {!presentation && <p className="px-3 pb-2 text-xs text-[#7f8ba0]">{user.title}</p>}
         {items.map((item) => {
           const Icon = item.icon
           const active = isActive(item)
@@ -122,7 +122,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
                 active ? 'bg-[#1b2c46] text-white' : 'text-[#b7c2d3] hover:bg-sidebar-line hover:text-white',
               )}
             >
-              <Icon size={16} className={active ? 'text-[#4FA39C]' : ''} />
+              <Icon size={16} className={active ? 'text-[#8FB0E3]' : ''} />
               {item.label}
             </button>
           )
@@ -154,14 +154,10 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
   )
 }
 
-/** Tüm sayfalarda sağ altta soluk etiket ve köşede "Demo Verisi" etiketi. */
+/** Tüm sayfaların sağ altında soluk etiket. İçeriğin üstüne binmemesi için sayfa akışında, en altta durur. */
 export function CornerLabels() {
   return (
-    <>
-      <div className="pointer-events-none fixed bottom-2 right-3 z-30 select-none text-[0.6875rem] text-[#9aa0ab] opacity-80">
-        AlphaAnalytica · TEKNOFEST 2026 Finansal Teknolojiler
-      </div>
-    </>
+    <p className="select-none px-4 pb-3 pt-1 text-right text-[0.6875rem] text-faint sm:px-6 lg:px-8">AlphaAnalytica · TEKNOFEST 2026 Finansal Teknolojiler</p>
   )
 }
 
@@ -198,7 +194,7 @@ export function AppShell({ role, title, breadcrumb, actions: headerActions, chil
         </div>
       )}
 
-      <div className="lg:pl-60">
+      <div className="flex min-h-screen flex-col lg:pl-60">
         <header className="sticky top-0 z-30 border-b border-line bg-canvas">
           {/* Yer yoksa araç çubuğu alt satıra geçer; başlık kesilmez */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
@@ -215,9 +211,9 @@ export function AppShell({ role, title, breadcrumb, actions: headerActions, chil
             </div>
           </div>
         </header>
-        <main className="px-4 pb-12 pt-5 sm:px-6 lg:px-8">{children}</main>
+        <main className="flex-1 px-4 pb-10 pt-5 sm:px-6 lg:px-8">{children}</main>
+        <CornerLabels />
       </div>
-      <CornerLabels />
     </div>
   )
 }

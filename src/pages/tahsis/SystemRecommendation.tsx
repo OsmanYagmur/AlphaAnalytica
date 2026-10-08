@@ -11,7 +11,7 @@ export function SystemRecommendation({ firm, evaluation }: { firm: Firm; evaluat
     <Card title="Sistem önerisi">
       {terms && terms.limit > 0 ? (
         <>
-          <div className="mb-4 rounded-md border border-[#c8dedc] bg-accent-soft px-4 py-3">
+          <div className="mb-4 rounded-md border border-[#cbd8ec] bg-accent-soft px-4 py-3">
             <div className="flex gap-3">
               <ShieldCheck size={20} className="mt-0.5 shrink-0 text-accent" />
               <p className="text-sm leading-relaxed text-ink">

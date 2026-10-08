@@ -362,3 +362,25 @@ Bu bölüm, ilk şartnameden sonra onaylanan değişikliklerin kaydıdır. Yukar
 
 ## R20 — Ekip görselleri (Eylül 2026)
 - Muhammed Mustafa Kaymaz'ın fotoğrafı eklendi (kare, 400×400, meta verisi temizlenmiş). Fotoğrafı olmayan üyelerde baş harfler yerine nötr bir insan silueti gösterilir (şu an Aziz Mert Kayalar). R16'daki baş harf kuralının yerine geçer.
+
+## R21 — Tema yenilemesi ve arayüz düzeltmeleri (Ekim 2026)
+Amaç: sitenin "hazır şablon / yapay zekâ üretimi" izlenimini gidermek. TASARIM bölümündeki renk, köşe, gölge ve rakam yazı tipi maddelerinin ve R11/R15'teki tanıtım sayfası görsel tanımlarının yerine geçer. İçerik (metinler, bölümler, canlı hesaplanan değerler) ve davranış korunur.
+
+**Tema (tüm ekranlar)**
+- Renkler marka paketine bağlanır: zemin #F5F6F2 (logo paketindeki kâğıt beyazı), kart #FFFFFF, lacivert #12233D, kenar çubuğu #0E1B2E, metin #18202C, ikincil #56606E, çizgi #DFE2DC. Vurgu rengi turkuaz (#1F6F6B) yerine lacivertle aynı tonda mavidir (#27559B); bağlantı, seçili durum ve ikinci veri serisinde kullanılır. Olumlu / uyarı / olumsuz renkleri değişmez.
+- Köşe yuvarlama en fazla 4px. Kartlarda gölge yoktur, yalnızca ince çizgi; gölge yalnızca üstte açılan pencerelerde kalır.
+- Sayılar IBM Plex Mono yerine IBM Plex Sans ile, tabular (sabit genişlikli) rakamlarla yazılır; sütun hizası korunur. IBM Plex Mono yalnızca Model Yöneticisi'ndeki formüllerde kalır.
+- Küçük etiketler (tablo başlığı, gösterge adı, kenar çubuğundaki rol) büyük harfe çevrilmez.
+
+**Tanıtım sayfası**
+- Açık zemin; üst menü açık renk ve lacivert logo. Giriş başlığı sloganın kendisidir: "Bilançonun ötesini görün." (ince + kalın ağırlık, logodaki "Alpha kalın / Analytica ince" yazısıyla aynı karşıtlık); proje adı başlığın üstünde küçük satır olarak kalır. Kapanış bölümü "Demoyu kendiniz deneyin." çağrısıdır; slogan alt bilgide logonun altındadır. Alt bilgide bölüm bağlantıları bulunur.
+- Kaldırılanlar: renkli kutu içinde ikonlar ve ikonlu kart ızgaraları, numaralı bölüm etiketleri ("01 — PROBLEM"), girişteki hap biçimli rozet ve ızgara desenli zemin, onay işaretli madde listeleri, kaydırınca beliren animasyon.
+- Yerine: bölüm başlığı solda, açıklaması sağda; içerik çizgilerle ayrılmış liste ve tablolar (problem listesi, dört yetenek, üç arayüz sütunu, altyapı, hedef kitle, satış adımları, risk–önlem, ekip). Demo senaryoları kart yerine tıklanabilir satırlardır (senaryo, firma ve limit, not). Karşılaştırma tablosu dar ekranda konu başına alt alta iki satıra dönüşür (yatay kaydırma yok). Değerlendirme akışı aynı şekilde çalışır; adımlar çizgili liste, seçili adım lacivert.
+- Rol seçimi ekranı (`#/demo`): üç kart yerine sola hizalı üç satır; Model Yöneticisi satırı PIN girişine açılır.
+
+**Arayüz düzeltmeleri**
+- Kenara oturması gereken tabloların bulunduğu 16 kartta iç boşluğu sıfırlayan ayar hiç uygulanmıyordu (kart varsayılan boşluğunu koruyordu); düzeltildi. Tablolar kart kenarına oturur, başlık bandı tam genişliktedir; telefonda firma künyesi tek sütun yerine iki sütundur.
+- Sağ alttaki "AlphaAnalytica · TEKNOFEST 2026 Finansal Teknolojiler" etiketi sabit konumda içeriğin üstüne biniyordu; artık sayfanın en altında, sağda, akış içinde durur.
+- Sezonsallık grafiğinde açıklama (legend) yazısı okunur renge alındı. Tarayıcı sekmesi için sayfa açıklaması ve paylaşım başlığı (meta description, Open Graph) eklendi; mobil tarayıcı çubuğu rengi açık zemine uyarlandı.
+- Doğrulama: 1440, 1024, 768 ve 390 px genişliklerde tüm ekranlarda yatay taşma ve konsol hatası yoktur.
+

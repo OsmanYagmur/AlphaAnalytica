@@ -34,7 +34,8 @@ export function Card({ title, subtitle, actions, children, className, bodyClassN
           {actions && <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2">{actions}</div>}
         </header>
       )}
-      <div className={cx('px-5 py-4', bodyClassName)}>{children}</div>
+      {/* bodyClassName verilirse varsayılan iç boşluğun yerine geçer (ör. kenara oturan tablolar için "p-0") */}
+      <div className={bodyClassName ?? 'px-5 py-4'}>{children}</div>
     </section>
   )
 }
@@ -47,7 +48,7 @@ type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'danger' | 'ghost'
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-navy text-white hover:bg-navy-soft border border-navy',
-  accent: 'bg-accent text-white hover:bg-[#195c59] border border-accent',
+  accent: 'bg-accent text-white hover:bg-[#1f4680] border border-accent',
   secondary: 'bg-surface text-ink border border-line hover:bg-subtle',
   danger: 'bg-surface text-negative border border-[#e3c1bd] hover:bg-negative-soft',
   ghost: 'bg-transparent text-muted border border-transparent hover:bg-subtle hover:text-ink',
@@ -88,7 +89,7 @@ const TONES: Record<Tone, string> = {
   positive: 'bg-positive-soft text-positive border-[#c9e1d4]',
   warning: 'bg-warning-soft text-warning border-[#ecdcbc]',
   negative: 'bg-negative-soft text-negative border-[#eccac6]',
-  accent: 'bg-accent-soft text-accent border-[#c8dedc]',
+  accent: 'bg-accent-soft text-accent border-[#cbd8ec]',
   navy: 'bg-navy text-white border-navy',
 }
 

@@ -13,7 +13,7 @@ import { formatNumber, formatScore, formatTL } from '../../lib/format'
 import { useAppState } from '../../store/appStore'
 import { useImpact, useModelEditor } from '../../store/modelEditor'
 
-const tooltipStyle = { fontSize: 12, borderRadius: 4, border: '1px solid #E3E1DA' }
+const tooltipStyle = { fontSize: 12, borderRadius: 4, border: '1px solid #DFE2DC' }
 
 type WaterfallBar = { name: string; offset: number; value: number; kind: 'total' | 'up' | 'down'; delta: number }
 
@@ -50,10 +50,10 @@ function Waterfall({ firmId }: { firmId: string }) {
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 8, bottom: 40, left: -8 }}>
             <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-            <XAxis dataKey="name" interval={0} angle={-30} textAnchor="end" tick={{ fontSize: 10, fill: CHART_COLORS.axis }} axisLine={{ stroke: '#E3E1DA' }} tickLine={false} />
-            <YAxis domain={[lo, hi]} allowDataOverflow tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Mono' }} axisLine={false} tickLine={false} />
+            <XAxis dataKey="name" interval={0} angle={-30} textAnchor="end" tick={{ fontSize: 10, fill: CHART_COLORS.axis }} axisLine={{ stroke: '#DFE2DC' }} tickLine={false} />
+            <YAxis domain={[lo, hi]} allowDataOverflow tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
             <Tooltip
-              cursor={{ fill: '#F1EFE9' }}
+              cursor={{ fill: '#ECEEE8' }}
               contentStyle={tooltipStyle}
               formatter={(_v, name, item) => {
                 if (name !== 'value') return [null, null]
@@ -107,12 +107,12 @@ function Sensitivity({ firmId }: { firmId: string }) {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 36, bottom: 0, left: -12 }}>
             <CartesianGrid stroke={CHART_COLORS.grid} />
-            <XAxis dataKey="x" type="number" domain={['dataMin', 'dataMax']} tickFormatter={(v) => formatNumber(Number(v), param.scale === 100 ? 0 : 1)} tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Mono' }} axisLine={false} tickLine={false} />
-            <YAxis domain={[lo, hi]} tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Mono' }} axisLine={false} tickLine={false} />
+            <XAxis dataKey="x" type="number" domain={['dataMin', 'dataMax']} tickFormatter={(v) => formatNumber(Number(v), param.scale === 100 ? 0 : 1)} tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
+            <YAxis domain={[lo, hi]} tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
             {thresholds
               .filter((t) => t.v > lo && t.v < hi)
               .map((t) => (
-                <ReferenceLine key={t.g} y={t.v} stroke="#C9CCD3" strokeDasharray="3 3" label={{ value: t.g, position: 'right', fontSize: 10, fill: '#8A91A0' }} />
+                <ReferenceLine key={t.g} y={t.v} stroke="#C9CCD3" strokeDasharray="3 3" label={{ value: t.g, position: 'right', fontSize: 10, fill: '#8A929D' }} />
               ))}
             <ReferenceLine x={current * param.scale} stroke={CHART_COLORS.petrol} strokeDasharray="4 3" label={{ value: 'mevcut', position: 'top', fontSize: 10, fill: CHART_COLORS.petrol }} />
             <Tooltip
@@ -145,7 +145,7 @@ export function ModelImpact() {
       </p>
       <ImpactSummaryCards summary={summary} />
 
-      <Card title="Tüm firmalar: mevcut → yeni" subtitle="Notu değişen satırlar vurgulanır; odak için bir satıra tıklayın" className="mt-4" bodyClassName="p-0">
+      <Card title="Tüm firmalar: mevcut → yeni" subtitle="Notu değişen satırlar vurgulanır; odak için bir satıra tıklayın" className="mt-4" bodyClassName="px-2 pb-2">
         <ImpactTable rows={firms} onSelect={setFocus} selected={focus} />
       </Card>
 
