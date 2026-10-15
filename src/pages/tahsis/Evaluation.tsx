@@ -1,4 +1,4 @@
-import { AlertOctagon, ArrowLeft, Eye, Info, RefreshCw } from 'lucide-react'
+import { AlertOctagon, ArrowLeft, Eye, FileText, Info, RefreshCw } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { AppShell } from '../../components/AppShell'
 import { Gauge } from '../../components/Gauge'
@@ -10,6 +10,7 @@ import { SEGMENT_LABELS } from '../../data'
 import { navigate } from '../../lib/router'
 import { useActiveVersion, useFirmView, type FirmView } from '../../store/evaluations'
 import { AlternativeTab } from './AlternativeTab'
+import { consumeAnalysisSkip } from './analysisSkip'
 import { AnalysisAnimation } from './AnalysisAnimation'
 import { AuditLog, DecisionPanel } from './DecisionPanel'
 import { Factors } from './Factors'
@@ -162,7 +163,8 @@ function EvaluationContent({ view, initialTab }: { view: FirmView; initialTab?: 
 
 export function Evaluation({ firmId, initialTab }: { firmId: string; initialTab?: string }) {
   const view = useFirmView(firmId)
-  const [analyzing, setAnalyzing] = useState(true)
+  // Kredi teklif özetinden dönüşte analiz animasyonu tekrar oynatılmaz
+  const [analyzing, setAnalyzing] = useState(() => !consumeAnalysisSkip(firmId))
   const done = useCallback(() => setAnalyzing(false), [])
 
   if (!view) {
@@ -186,9 +188,14 @@ export function Evaluation({ firmId, initialTab }: { firmId: string; initialTab?
         </button>
       }
       actions={
-        <Button size="sm" variant="ghost" icon={<RefreshCw size={14} />} onClick={() => setAnalyzing(true)} disabled={analyzing}>
-          <span className="hidden sm:inline">Yeniden analiz et</span>
-        </Button>
+        <>
+          <Button size="sm" variant="ghost" icon={<RefreshCw size={14} />} onClick={() => setAnalyzing(true)} disabled={analyzing}>
+            <span className="hidden sm:inline">Yeniden analiz et</span>
+          </Button>
+          <Button size="sm" variant="secondary" icon={<FileText size={14} />} onClick={() => navigate(`/tahsis/firma/${firmId}/ozet`)} disabled={analyzing} aria-label="Kredi teklif özeti">
+            <span className="hidden sm:inline">Kredi teklif özeti</span>
+          </Button>
+        </>
       }
     >
       {analyzing ? <AnalysisAnimation firmName={view.firm.name} onDone={done} /> : <EvaluationContent view={view} initialTab={initialTab} />}

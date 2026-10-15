@@ -99,3 +99,35 @@
 .animate-fade-in {
   animation: fade-in 180ms ease-out both;
 }
+
+/* Yazdırma (R24): A4; uygulama kabuğu gizlenir, kredi teklif özeti beyaz zeminde ve renkleriyle basılır */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+    @bottom-left {
+      content: 'AlphaAnalytica · Kredi Teklif Özeti · Demo verisi: firma ve tutarlar hayalidir';
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 7.5pt;
+      color: #56606e;
+    }
+    @bottom-right {
+      content: counter(page) ' / ' counter(pages);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 8pt;
+      color: #56606e;
+    }
+  }
+  /* Baskıda tüm rem ölçüleri birlikte küçülür (gövde metni ≈ 8,5 pt) */
+  html,
+  html.presentation {
+    font-size: 87.5%;
+  }
+  body {
+    background-color: #fff;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

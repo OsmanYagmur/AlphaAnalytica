@@ -19,6 +19,7 @@ import { ModelTraditional } from './pages/model/TraditionalParams'
 import { PortfolioFirmDetail } from './pages/portfoy/FirmDetail'
 import { PortfolioFirmList } from './pages/portfoy/FirmList'
 import { PortfolioSummary } from './pages/portfoy/Summary'
+import { CreditMemo } from './pages/tahsis/CreditMemo'
 import { Evaluation } from './pages/tahsis/Evaluation'
 import { Queue } from './pages/tahsis/Queue'
 import { actions, useAppState } from './store/appStore'
@@ -69,6 +70,7 @@ function Routes() {
 
   switch (role) {
     case 'tahsis':
+      if (segments[1] === 'firma' && segments[2] && segments[3] === 'ozet') return <CreditMemo key={segments[2]} firmId={segments[2]} />
       if (segments[1] === 'firma' && segments[2]) return <Evaluation key={segments[2]} firmId={segments[2]} initialTab={segments[3]} />
       return <Queue />
     case 'portfoy':

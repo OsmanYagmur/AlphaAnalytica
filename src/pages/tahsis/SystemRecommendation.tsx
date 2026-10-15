@@ -3,6 +3,7 @@ import { Card } from '../../components/ui'
 import type { FirmEvaluation } from '../../engine/evaluate'
 import type { Firm } from '../../data'
 import { formatTL } from '../../lib/format'
+import { summarizeSystemTerms } from './memoTerms'
 import { TermsView } from './TermsView'
 
 export function SystemRecommendation({ firm, evaluation }: { firm: Firm; evaluation: FirmEvaluation }) {
@@ -21,17 +22,7 @@ export function SystemRecommendation({ firm, evaluation }: { firm: Firm; evaluat
             </div>
             <p className="num mt-2 pl-8 text-xs text-muted">Talep edilen: {formatTL(firm.requestedAmount)}</p>
           </div>
-          <TermsView
-            terms={{
-              limit: terms.limit,
-              products: terms.products,
-              collateral: terms.collateral,
-              tenorMonths: terms.tenor.months,
-              revolving: terms.tenor.revolving,
-              referenceRate: terms.pricing.referenceRate,
-              spreadBp: terms.pricing.spreadBp,
-            }}
-          />
+          <TermsView terms={summarizeSystemTerms(terms)} />
         </>
       ) : (
         <div className="rounded-md border border-[#eccac6] bg-negative-soft px-4 py-3">

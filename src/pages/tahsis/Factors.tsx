@@ -1,10 +1,10 @@
 import { TrendingDown, TrendingUp } from 'lucide-react'
 import { Card } from '../../components/ui'
 import type { FirmEvaluation } from '../../engine/evaluate'
-import { computeScoreFactors, type ScoreFactor } from '../../engine/factors'
-import type { AlternativeIndicatorConfig, ModelConfig } from '../../engine/modelConfig'
+import type { ScoreFactor } from '../../engine/factors'
+import type { ModelConfig } from '../../engine/modelConfig'
 import type { Firm } from '../../data'
-import { formatIndicatorValue } from '../../lib/format'
+import { scoreFactorTexts } from './factorTexts'
 
 function FactorList({ items, tone, empty }: { items: ScoreFactor[]; tone: 'positive' | 'negative'; empty: string }) {
   if (items.length === 0) return <p className="text-sm text-muted">{empty}</p>
@@ -27,14 +27,7 @@ function FactorList({ items, tone, empty }: { items: ScoreFactor[]; tone: 'posit
 }
 
 export function Factors({ firm, evaluation, config }: { firm: Firm; evaluation: FirmEvaluation; config: ModelConfig }) {
-  const { positive, negative } = computeScoreFactors(evaluation, config)
-  const indicators = config.sectors[firm.sectorId].indicators as Record<string, AlternativeIndicatorConfig>
-  const withValue = (list: ScoreFactor[]) =>
-    list.map((f) => {
-      if (f.kind !== 'indicator') return f
-      const value = evaluation.alternative.indicators[f.id]?.value ?? null
-      return { ...f, text: `${f.text.replace(/\.$/, '')} (${formatIndicatorValue(value, indicators[f.id].unit)}).` }
-    })
+  const { positive, negative } = scoreFactorTexts(firm, evaluation, config)
 
   return (
     <Card title="Skoru etkileyen faktörler">
@@ -44,14 +37,14 @@ export function Factors({ firm, evaluation, config }: { firm: Firm; evaluation: 
             <TrendingUp size={16} />
             Skoru en çok yükselten faktörler
           </h3>
-          <FactorList items={withValue(positive)} tone="positive" empty="Skoru belirgin şekilde yükselten faktör yok." />
+          <FactorList items={positive} tone="positive" empty="Skoru belirgin şekilde yükselten faktör yok." />
         </div>
         <div>
           <h3 className="mb-3 flex items-center gap-2 text-[0.8125rem] font-semibold text-negative">
             <TrendingDown size={16} />
             Skoru en çok düşüren faktörler
           </h3>
-          <FactorList items={withValue(negative)} tone="negative" empty="Skoru belirgin şekilde düşüren faktör yok." />
+          <FactorList items={negative} tone="negative" empty="Skoru belirgin şekilde düşüren faktör yok." />
         </div>
       </div>
     </Card>

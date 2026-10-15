@@ -159,7 +159,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
 /** Tüm sayfaların sağ altında soluk etiket. İçeriğin üstüne binmemesi için sayfa akışında, en altta durur. */
 export function CornerLabels() {
   return (
-    <p className="select-none px-4 pb-3 pt-1 text-right text-[0.6875rem] text-faint sm:px-6 lg:px-8">AlphaAnalytica · TEKNOFEST 2026 Finansal Teknolojiler</p>
+    <p className="select-none px-4 pb-3 pt-1 text-right text-[0.6875rem] text-faint sm:px-6 lg:px-8 print:hidden">AlphaAnalytica · TEKNOFEST 2026 Finansal Teknolojiler</p>
   )
 }
 
@@ -186,7 +186,7 @@ export function AppShell({ role, title, breadcrumb, actions: headerActions, chil
   const [drawer, setDrawer] = useState(false)
   return (
     <div className="min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 lg:block print:hidden">
         <Sidebar role={role} />
       </aside>
 
@@ -199,8 +199,8 @@ export function AppShell({ role, title, breadcrumb, actions: headerActions, chil
         </div>
       )}
 
-      <div className="flex min-h-screen flex-col lg:pl-60">
-        <header className="sticky top-0 z-30 border-b border-line bg-canvas">
+      <div className="flex min-h-screen flex-col lg:pl-60 print:block print:min-h-0 print:pl-0">
+        <header className="sticky top-0 z-30 border-b border-line bg-canvas print:hidden">
           {/* Yer yoksa araç çubuğu alt satıra geçer; başlık kesilmez */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
             <button type="button" className="rounded p-1.5 text-navy hover:bg-subtle lg:hidden" onClick={() => setDrawer(true)} aria-label="Menü">
@@ -216,7 +216,7 @@ export function AppShell({ role, title, breadcrumb, actions: headerActions, chil
             </div>
           </div>
         </header>
-        <main className="flex-1 px-4 pb-10 pt-5 sm:px-6 lg:px-8">{children}</main>
+        <main className="flex-1 px-4 pb-10 pt-5 sm:px-6 lg:px-8 print:p-0">{children}</main>
         <CornerLabels />
       </div>
     </div>
