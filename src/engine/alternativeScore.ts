@@ -167,13 +167,26 @@ export function computeSectorPerformance(
   return { sp, indicators, availableCount, totalCount: entries.length }
 }
 
+/**
+ * A_ham = w_SP × SP + w_SU × SU + w_TR × TR; kapsama düzeltmesi açıksa A = c × A_ham + (1 − c) × nötr.
+ * Doğrulama örneklemi de bu birleştirmeyi kullanır.
+ */
+export function combineAlternativeComponents(
+  components: { sp: number; su: number; tr: number },
+  coverage: number,
+  config: ModelConfig,
+): { raw: number; score: number } {
+  const { weights, coverage: cov } = config.alternative
+  const raw = weights.sp * components.sp + weights.su * components.su + weights.tr * components.tr
+  return { raw, score: cov.enabled ? coverage * raw + (1 - coverage) * cov.neutralScore : raw }
+}
+
 /** Alternatif skoru hesaplar. */
 export function computeAlternativeScore(
   input: AlternativeInput,
   sectorId: SectorId,
   config: ModelConfig,
 ): AlternativeScoreResult {
-  const { weights, coverage } = config.alternative
   const profile = resolveSeasonProfile(config, sectorId, input.seasonProfile)
   const seasonalFit = computeSeasonalFit(input.months, input.revenue, profile.index, config)
   const trend = computeTrend(input.months, input.revenue, profile.index, config)
@@ -181,9 +194,8 @@ export function computeAlternativeScore(
 
   const su = seasonalFit.score
   const tr = trend.score
-  const raw = weights.sp * sp + weights.su * su + weights.tr * tr
   const c = totalCount > 0 ? availableCount / totalCount : 0
-  const score = coverage.enabled ? c * raw + (1 - c) * coverage.neutralScore : raw
+  const { raw, score } = combineAlternativeComponents({ sp, su, tr }, c, config)
 
   return {
     score,

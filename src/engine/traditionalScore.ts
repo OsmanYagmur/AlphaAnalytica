@@ -69,6 +69,11 @@ function ratioInput(id: TraditionalRatioId, ratios: FinancialRatios, ctx: Tradit
   return ratios[id]
 }
 
+/** G = Σ (kategori puanı × kategori ağırlığı). Doğrulama örneklemi de bu birleştirmeyi kullanır. */
+export function combineCategoryScores(scores: Record<TraditionalCategoryId, number>, config: ModelConfig): number {
+  return TRADITIONAL_CATEGORY_IDS.reduce((acc, id) => acc + scores[id] * config.traditional.categories[id].weight, 0)
+}
+
 /** Hesaplanmış oranlardan G skorunu üretir. */
 export function scoreTraditionalRatios(
   ratios: FinancialRatios,
@@ -77,7 +82,6 @@ export function scoreTraditionalRatios(
 ): Pick<TraditionalScoreResult, 'score' | 'categories'> {
   const { categories: categoryConfigs, negativeTaxBaseScoreCap } = config.traditional
   const categories = {} as Record<TraditionalCategoryId, CategoryScore>
-  let total = 0
 
   for (const categoryId of TRADITIONAL_CATEGORY_IDS) {
     const categoryConfig = categoryConfigs[categoryId]
@@ -105,7 +109,6 @@ export function scoreTraditionalRatios(
     }
 
     const contribution = categoryScore * categoryConfig.weight
-    total += contribution
     categories[categoryId] = {
       label: categoryConfig.label,
       score: categoryScore,
@@ -116,7 +119,8 @@ export function scoreTraditionalRatios(
     }
   }
 
-  return { score: total, categories }
+  const scores = Object.fromEntries(TRADITIONAL_CATEGORY_IDS.map((id) => [id, categories[id].score])) as Record<TraditionalCategoryId, number>
+  return { score: combineCategoryScores(scores, config), categories }
 }
 
 /** Mizan + KVB'den geleneksel skoru hesaplar. */

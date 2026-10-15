@@ -652,7 +652,7 @@ Bu değerler `src/engine/engine.test.ts` tarafından doğrulanır. Hiçbir firma
 | 2:30–3:00 | **Palandöken Kar Turizm** | Sezonsallık grafiği: yaz düşüşü beklenen çizgiyle örtüşüyor; SU yüksek, not A |
 | 3:00–3:15 | Karar paneli | Kırtasiye için Revize Et: limiti düşürünce sapma yüzdesi canlı hesaplanıyor, %20 aşılınca gerekçe zorunlu oluyor (isteğe bağlı olarak onayla, bildirimi göster). İsteğe bağlı: "Kredi teklif özeti" ile imza alanlı A4 belgeyi aç |
 | 3:15–4:00 | **Portföy Yöneticisi** | Özet: toplam limit, kullandırılan risk, erken uyarıda Mavi Sepet (A → BBB). Mavi Sepet detayı: 12 aylık skor trendi. Çukurova Tarım: Sistem Görüşü ve Tahsis Kararı karşılaştırması (1.700.000 → 1.300.000 ₺) |
-| 4:00–5:30 | **Model Yöneticisi** (PIN 1946) | Ana Denge: alternatif ağırlığı %50'den %30'a çek. Sağdaki Etki Önizleme'de Defne Kırtasiye BBB → BB (limit −%26,1), Kuzey Oto BBB → A. İsteğe bağlı: Etki Simülasyonu'nda Defne için şelale grafiği. "Yeni sürüm" → not yaz → v1.1 aktif |
+| 4:00–5:30 | **Model Yöneticisi** (PIN 1946) | Ana Denge: alternatif ağırlığı %50'den %30'a çek. Sağdaki Etki Önizleme'de Defne Kırtasiye BBB → BB (limit −%26,1), Kuzey Oto BBB → A. İsteğe bağlı: Etki Simülasyonu'nda Defne için şelale grafiği; Model Doğrulama'da Gini 0,554 → 0,540 (simülasyon verisi). "Yeni sürüm" → not yaz → v1.1 aktif |
 | 5:30–6:00 | Tahsis Yöneticisi'ne dön | Kuyrukta "Model v1.1" etiketi; Defne Kırtasiye BB ve 850.000 ₺. Karara bağlanmış firmalar v1.0 ile sabit. Kapanış |
 
 Sunumdan önce **Ctrl+Shift+R** ile demo başlangıç durumuna (v1.0, başlangıç kararları) döndürülür. Projektörde kenar çubuğundaki **Sunum Modu** açılabilir.
@@ -694,3 +694,39 @@ KKB Risk Raporu modülü, firmaların diğer bankalardaki risklerini gösterir. 
 **Ekranlar:** Tahsis Yöneticisi değerlendirme ekranında "KKB / Diğer Bankalar" sekmesi (banka bazında tablo, toplam limit, toplam risk, doluluk oranı, gecikme geçmişi, risk trendi grafiği); üst şeritte Findeks notu ve "KKB:" önekli uyarı rozetleri. Portföy Yöneticisi firma detayında kompakt KKB özeti; Portföy Özeti'nde "Diğer bankalarda riski artan firmalar" listesi. Model Yöneticisi'nde "KKB Parametreleri" ekranı; Etki Önizleme ve Etki Simülasyonu bu parametreleri de kapsar.
 
 **Önce / sonra:** KKB modülü öncesi ve sonrası not ve limitler Bölüm 10.1'deki tabloda ("KKB öncesi" sütunu) verilmiştir.
+
+## 16. Model doğrulama (simülasyon verisi)
+
+Model Yöneticisi → **Model Doğrulama** ekranı, bir kredi modelinin bankalarda nasıl doğrulandığını gösterir: **ayrıştırma gücü** (iyi ve kötü firmayı ayırma), **kalibrasyon** (tahmin edilen ve gözlenen temerrüt oranlarının uyumu) ve **istikrar** (başvuru nüfusunun zaman içinde kaymadığı). **Örneklem simülasyon verisidir**; gerçek bir kredi geçmişi yoktur ve rakamlar gerçek bir portföyün performansı değildir. Ekranda bu not sürekli görünür.
+
+**Örneklem (`src/data/validationSample.ts`).** Tohumlu (deterministik) üreteçle oluşturulur:
+
+- **Geliştirme örneklemi:** 2023, 2024 ve 2025 kohortlarında 1.500'er, toplam 4.500 geçmiş değerlendirme; her gözlemin 12 ay içinde temerrüde düşüp düşmediği bilinir.
+- **Güncel başvurular:** 2026'da değerlendirilen 1.000 başvuru; sonucu henüz bilinmez, yalnızca istikrar analizinde kullanılır.
+- Her gözlemde 6 geleneksel kategori puanı, SP / SU / TR alt bileşenleri ve veri kapsama oranı c (çoğunlukla 1; %10'u 0,8, %5'i 0,6) bulunur.
+- Üretim: firmanın gizli finansal gücü g ve güncel iş sağlığı a birbirine kısmen bağlıdır (ρ ≈ 0,35); kategori ve bileşen puanları bunların gürültülü ölçümleridir (Beyan Tutarlılığı ve Sezon Uyumu gizli düzeye zayıf bağlıdır). Gerçek temerrüt olasılığı iki gizli düzeyin eşit ağırlıklı birleşiminden `p = 1 / (1 + e^((s − 31) / 8,5))` ile türer; kohortlara makro koşul çarpanı uygulanır (2023: 0,9 · 2024: 1,0 · 2025: 1,2). Güncel başvurularda finansal güç 2 puan zayıf, alternatif veri 1,5 puan güçlüdür. Bu üretim parametreleri model parametresi değildir.
+
+**Hesaplama (`src/engine/modelValidation.ts`).** Her gözlem için motorun kendi fonksiyonlarıyla, seçili konfigürasyondan: `G = Σ (kategori puanı × kategori ağırlığı)`, `A = c × (w_SP·SP + w_SU·SU + w_TR·TR) + (1 − c) × nötr`, `S = w_G·G + w_A·A`, not eşikleri ve `PD = 1 / (1 + e^((S − merkez) / ölçek))`. Böylece Ana Denge, kategori ağırlıkları, SP/SU/TR ağırlıkları, kapsama düzeltmesi, not eşikleri ve PD parametreleri değiştiğinde ölçüler kaydetmeden önce yeniden hesaplanır; kaydedilmemiş değişiklik varsa özet ölçüler "aktif → taslak" olarak gösterilir. Örneklemde erken uyarı not tavanı ve Findeks yoktur; oran ve gösterge kırılımları, sezon endeksleri ve sektör ayarları örneklemi etkilemez (puanlar hazır gelir).
+
+**Ölçüler.**
+
+| Ölçü | Tanım |
+|---|---|
+| AUC | Rastgele seçilen temerrüde düşmeyen firmanın skorunun, temerrüde düşen firmanınkinden yüksek olma olasılığı (eşitlikte ½); Mann–Whitney U ile, ortalama sıra kullanılarak |
+| Gini | 2 × AUC − 1 (0 = rastgele, 1 = tam ayrışma) |
+| KS | En riskliden başlayan sıralamada temerrüde düşen ve düşmeyenlerin birikimli payları arasındaki en büyük fark |
+| ROC eğrisi | Yatay: temerrüde düşmeyenlerin birikimli payı, dikey: temerrüde düşenlerin birikimli payı |
+| Binom testi | Her notta d temerrüt, n gözlem, PD̄ nottaki ortalama PD: `d ~ Binom(n, PD̄)`. P(X ≥ d) < 0,05 → İzlenmeli; < 0,01 → Uyumsuz; P(X ≤ d) < 0,01 → İhtiyatlı; aksi halde Uygun |
+| PSI | Not dağılımı üzerinden `Σ (güncel payı − geliştirme payı) × ln(güncel payı / geliştirme payı)`; boş not için pay alt sınırı 0,0001. < 0,10 stabil · 0,10–0,25 izlenmeli · > 0,25 belirgin kayma |
+
+**Doğrulama kuralları (`VALIDATION_CONVENTIONS`).** Binom testi uyarı düzeyi 0,95, ret düzeyi 0,99; PSI bantları 0,10 ve 0,25; ROC eğrisinde 60 nokta. Bunlar istatistik kurallarıdır, model parametresi değildir; motor fonksiyonlarına parametre olarak verilir.
+
+**Model v1.0 sonuçları (simülasyon).**
+
+| Ölçü | Nihai skor (S) | Geleneksel (G) | Alternatif (A) |
+|---|---|---|---|
+| AUC | 0,777 | 0,737 | 0,735 |
+| Gini | 0,554 | 0,473 | 0,470 |
+| KS | 0,427 | 0,353 | 0,379 |
+
+Gözlenen temerrüt oranı %3,91, ortalama PD %3,40. Kohortlar (gözlenen / ortalama PD / Gini S): 2023 %3,20 / %3,31 / 0,458 · 2024 %3,87 / %3,42 / 0,600 · 2025 %4,67 / %3,46 / 0,579 (2025'te makro koşullar nedeniyle gözlenen oran beklenenin üstündedir). Kalibrasyonda BBB "İzlenmeli" (gözlenen %2,70, beklenen %2,08), diğer notlar "Uygun"dur. PSI 0,011 (stabil). Alternatif ağırlık %30'a düşürüldüğünde Gini 0,554'ten 0,540'a, KS 0,427'den 0,410'a iner: bileşenler tek başına zayıf, birlikte daha güçlüdür.

@@ -16,6 +16,7 @@ import { ModelOverview } from './pages/model/Overview'
 import { ModelRatingLimit } from './pages/model/RatingLimit'
 import { ModelSectors } from './pages/model/SectorSettings'
 import { ModelTraditional } from './pages/model/TraditionalParams'
+import { ModelValidation } from './pages/model/Validation'
 import { PortfolioFirmDetail } from './pages/portfoy/FirmDetail'
 import { PortfolioFirmList } from './pages/portfoy/FirmList'
 import { PortfolioSummary } from './pages/portfoy/Summary'
@@ -95,6 +96,8 @@ function Routes() {
           return <ModelKkb />
         case 'etki':
           return <ModelImpact />
+        case 'dogrulama':
+          return <ModelValidation />
         case 'piyasa':
           return <ModelMarketIntel />
         case 'surumler':
