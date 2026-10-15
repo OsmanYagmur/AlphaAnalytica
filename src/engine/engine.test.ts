@@ -39,7 +39,7 @@ const EXPECTED: Record<string, { G: number; A: number; S: number; grade: CreditG
   'palandoken-turizm': { G: 76.86, A: 77.72, S: 77.29, grade: 'A', pd: 0.0052, limit: 650000 },
   'mavi-sepet': { G: 65.53, A: 66.12, S: 65.82, grade: 'BBB', pd: 0.01833, limit: 250000 },
   'cinaralti-restoran': { G: 73.73, A: 78.15, S: 75.94, grade: 'A', pd: 0.00603, limit: 500000 },
-  'anadolu-yapi': { G: 54.14, A: 56.04, S: 55.09, grade: 'BB', pd: 0.05799, limit: 750000 },
+  'anadolu-yapi': { G: 54.1, A: 56.04, S: 55.07, grade: 'BB', pd: 0.05809, limit: 750000 },
   'toros-yapi': { G: 11.62, A: 25.7, S: 18.66, grade: 'C', pd: 0.77895, limit: 0 },
   'denizli-dokuma': { G: 74.12, A: 77.89, S: 76, grade: 'BB', pd: 0.00599, limit: 2700000 },
   'cukurova-tarim': { G: 60.97, A: 74.01, S: 67.49, grade: 'BBB', pd: 0.01529, limit: 1700000 },
@@ -131,6 +131,17 @@ describe('Demo verisi bütünlüğü', () => {
     const fy = f.alternative.revenue.filter((_, i) => DATA_MONTHS[i].startsWith(`${f.fiscalYear}-`))
     expect(Math.abs(s.netSales - fy.reduce((a, b) => a + b, 0))).toBeLessThan(0.02)
     expect(f.traditional.taxReturn.netSales).toBeGreaterThan(0)
+  })
+
+  it.each(FIRMS.map((f) => [f.id, f] as const))('%s: KVB matrahı ve beyanname farkı hiçbir mizan hesabının bakiyesine denk gelmez', (_, f) => {
+    // Üreteçte oranlar aynı seçilirse (ör. vergi öncesi kâr marjı = UV kredi oranı) tutarlar kuruşu kuruşuna eşit çıkar (R26).
+    // Zarar eden firmada matrah net zarara eşittir; 691 vergi karşılığı ödenen vergiye eşittir — bunlar doğaldır.
+    const s = deriveFinancialStatement(f.traditional.trialBalance, f.traditional.supplement)
+    const k = f.traditional.taxReturn
+    const balances = f.traditional.trialBalance.filter((l) => l.code !== '691').map((l) => ({ code: l.code, value: l.debit || l.credit }))
+    const same = (a: number, b: number) => Math.abs(Math.abs(a) - Math.abs(b)) < 0.015
+    if (k.taxBase > 0) expect(balances.filter((b) => same(b.value, k.taxBase)).map((b) => b.code)).toEqual([])
+    expect(balances.filter((b) => same(b.value, s.netSales - k.netSales)).map((b) => b.code)).toEqual([])
   })
 
   it.each(FIRMS.map((f) => [f.id, f] as const))('%s: beyanname farkı net kâra ya da onun yarısına/iki katına denk gelmez', (_, f) => {

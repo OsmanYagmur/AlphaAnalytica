@@ -150,6 +150,7 @@ export const FIRMS: Firm[] = [
       capital: 1_000_000,
       debtServiceRatio: 0.012,
       kvbSalesGap: 0.0297,
+      kkegRatio: 0.0004,
     },
     series: ({ rand, revenue }) => ({
       posRevenue: revenue.map((v) => round(v * (0.6 + 0.04 * rand()), 2)),
@@ -366,6 +367,7 @@ export const FIRMS: Firm[] = [
       capital: 2_500_000,
       debtServiceRatio: 0.02,
       kvbSalesGap: 0.0302,
+      kkegRatio: 0.0003,
     },
     series: ({ rand }) => ({
       regionalBuildingPermits: series(rand, growth(640, -0.12), { noise: 0.05, pattern: sectorPattern('buildingMaterials') }),
@@ -611,7 +613,8 @@ export const FIRMS: Firm[] = [
       otherLiabilityRatio: 0.07,
       capital: 1_500_000,
       debtServiceRatio: 0.007,
-      kvbSalesGap: 0.02,
+      kvbSalesGap: 0.0198,
+      kkegRatio: 0.0002,
     },
     series: ({ rand, pattern }) => ({
       bookings: series(rand, growth(610, 0.03), { noise: 0.05, pattern }),

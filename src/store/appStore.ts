@@ -33,9 +33,9 @@ const KEYS = {
 /**
  * Demo verisinin (firmalar, başlangıç kararları) sürümü. Değiştiğinde tarayıcıda
  * kayıtlı kararlar ve karar geçmişi başlangıç durumuna döner; model sürümleri korunur.
- * R7: KKB verisi ve güncellenen başlangıç kararları. R22: demo günü ve başvuru tarihleri.
+ * R7: KKB verisi ve güncellenen başlangıç kararları. R22: demo günü ve başvuru tarihleri. R26: KVB matrahında KKEG.
  */
-const DATA_VERSION = 'r22'
+const DATA_VERSION = 'r26'
 
 export const USERS: Record<Role, { name: string; title: string }> = {
   tahsis: { name: 'Elif Karaca', title: 'Tahsis Yöneticisi' },

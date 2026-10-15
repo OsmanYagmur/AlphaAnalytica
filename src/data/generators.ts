@@ -136,6 +136,11 @@ export interface FinancialProfile {
   debtServiceRatio: number
   /** KVB net satışının mizandan göreli farkı (KVB = mizan × (1 − fark)). */
   kvbSalesGap: number
+  /**
+   * Kanunen kabul edilmeyen giderler / net satış (R26). KVB matrahı = ticari kâr + KKEG; dönem kârı
+   * vergisi (691) bu matrah üzerinden hesaplanır. Verilmezse KKEG yoktur.
+   */
+  kkegRatio?: number
   /** Vadesi geçmiş vergi/SGK yükümlülüğü (368 hesabı), TL */
   overdueTaxLiability?: number
   /** Yurtdışı satış payı (601) */
@@ -179,7 +184,8 @@ export function buildFinancials(
   const opex = ns * p.opexRatio
   const financeExpense = ns * p.financeExpenseRatio
   const preTax = ns - cogs - opex - financeExpense
-  const tax = Math.max(0, preTax) * 0.25
+  const taxBase = preTax + ns * (p.kkegRatio ?? 0)
+  const tax = Math.max(0, taxBase) * 0.25
 
   const cash = ns * p.cashRatio
   const receivables = (ns * p.receivableDays) / 365
@@ -314,7 +320,7 @@ export function buildFinancials(
   const kvbSales = round(ns * (1 - p.kvbSalesGap), 2)
   return {
     trialBalance,
-    taxReturn: { netSales: kvbSales, taxBase: round(preTax, 2), taxPaid: round(tax, 2) },
+    taxReturn: { netSales: kvbSales, taxBase: round(taxBase, 2), taxPaid: round(tax, 2) },
     supplement: { depreciation: round(j(ns * p.depreciationRatio, 0.01), 2), annualDebtService: round(j(ns * p.debtServiceRatio, 0.01), 2) },
   }
 }
