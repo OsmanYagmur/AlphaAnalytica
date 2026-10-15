@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { FIRMS, PENDING_FIRM_IDS, SEED_DECISIONS } from '../../data'
-import { FLOW_FIRM_ID, FLOW_STEPS, SCENARIOS, TEAM } from './content'
+import { CONTACT_EMAIL, FLOW_FIRM_ID, FLOW_STEPS, INTERFACES, SCENARIOS, TEAM } from './content'
 
 const TAB_SLUGS = ['geleneksel', 'alternatif', 'kkb', 'piyasa']
 
@@ -43,5 +43,25 @@ describe('tanıtım sayfası demo senaryoları', () => {
     expect(PENDING_FIRM_IDS).toContain(FLOW_FIRM_ID)
     expect(FLOW_STEPS).toHaveLength(5)
     for (const step of FLOW_STEPS) expect(TAB_SLUGS, step.id).toContain(step.tab)
+  })
+})
+
+describe('ürün ekranları ve iletişim (R23)', () => {
+  it('her arayüzün 1x ve 2x ekran görüntüsü vardır', () => {
+    for (const name of ['tahsis', 'portfoy', 'model']) {
+      for (const width of [1440, 2880]) expect(existsSync(resolve(__dirname, `../../assets/screens/${name}-${width}.webp`)), `${name}-${width}`).toBe(true)
+    }
+    for (const it of INTERFACES) {
+      expect(it.screen.caption.length).toBeGreaterThan(0)
+      expect(it.screen.alt.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('paylaşım görseli public/ altındadır', () => {
+    expect(existsSync(resolve(__dirname, '../../../public/og-image.png'))).toBe(true)
+  })
+
+  it('iletişim adresi tanımlıysa geçerli bir e-postadır', () => {
+    if (CONTACT_EMAIL !== null) expect(CONTACT_EMAIL).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
   })
 })

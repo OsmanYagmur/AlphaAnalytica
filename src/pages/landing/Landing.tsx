@@ -1,5 +1,11 @@
 import { ArrowRight, ArrowUpRight, Download, Menu, X } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import modelScreen1x from '../../assets/screens/model-1440.webp'
+import modelScreen2x from '../../assets/screens/model-2880.webp'
+import portfoyScreen1x from '../../assets/screens/portfoy-1440.webp'
+import portfoyScreen2x from '../../assets/screens/portfoy-2880.webp'
+import tahsisScreen1x from '../../assets/screens/tahsis-1440.webp'
+import tahsisScreen2x from '../../assets/screens/tahsis-2880.webp'
 import { ROLE_HOME } from '../../components/AppShell'
 import { Gauge } from '../../components/Gauge'
 import { Logo } from '../../components/Logo'
@@ -21,6 +27,7 @@ import {
   PROBLEMS,
   RISKS,
   SALES_STEPS,
+  CONTACT_EMAIL,
   SCENARIOS,
   SLOGAN,
   TEAM,
@@ -411,6 +418,82 @@ function openInterface(role: (typeof INTERFACE_ROLES)[number]) {
   navigate(ROLE_HOME[role])
 }
 
+/** Ürün ekran görüntüleri (scripts/screenshots.mjs ile üretilir), INTERFACES sırasıyla. */
+const SCREENS = [
+  { x1: tahsisScreen1x, x2: tahsisScreen2x },
+  { x1: portfoyScreen1x, x2: portfoyScreen2x },
+  { x1: modelScreen1x, x2: modelScreen2x },
+] as const
+
+const SHORT_TITLES = ['Tahsis', 'Portföy', 'Model'] as const
+
+/** Üç arayüzün gerçek ekran görüntüleri; sekmeler ok tuşlarıyla da gezilir. */
+function ProductScreens() {
+  const [active, setActive] = useState(0)
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const select = (i: number, focus = false) => {
+    const next = (i + INTERFACES.length) % INTERFACES.length
+    setActive(next)
+    if (focus) tabs.current[next]?.focus()
+  }
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowRight') select(active + 1, true)
+    else if (e.key === 'ArrowLeft') select(active - 1, true)
+    else return
+    e.preventDefault()
+  }
+  const screen = SCREENS[active]
+  return (
+    <figure className="mb-16">
+      <div role="tablist" aria-label="Ürün ekranları" onKeyDown={onKeyDown} className="flex gap-x-7 border-b border-line">
+        {INTERFACES.map((it, i) => {
+          const selected = i === active
+          return (
+            <button
+              key={it.title}
+              ref={(el) => {
+                tabs.current[i] = el
+              }}
+              type="button"
+              role="tab"
+              id={`screen-tab-${i}`}
+              aria-selected={selected}
+              aria-controls="screen-panel"
+              tabIndex={selected ? 0 : -1}
+              onClick={() => select(i)}
+              className={cx(
+                '-mb-px whitespace-nowrap border-b-2 pb-3 text-[0.9375rem] font-medium transition-colors',
+                selected ? 'border-navy text-navy' : 'border-transparent text-muted hover:text-ink',
+              )}
+            >
+              <span className="sm:hidden">{SHORT_TITLES[i]}</span>
+              <span className="max-sm:hidden">{it.title}</span>
+            </button>
+          )
+        })}
+      </div>
+      <div id="screen-panel" role="tabpanel" aria-labelledby={`screen-tab-${active}`} className="mt-6">
+        <img
+          key={active}
+          src={screen.x1}
+          srcSet={`${screen.x1} 1440w, ${screen.x2} 2880w`}
+          sizes="(min-width: 1152px) 1088px, 100vw"
+          width={1440}
+          height={900}
+          alt={INTERFACES[active].screen.alt}
+          loading="lazy"
+          decoding="async"
+          className="block h-auto w-full rounded-lg border border-line bg-surface"
+        />
+      </div>
+      <figcaption className="mt-3 flex flex-wrap justify-between gap-x-8 gap-y-1 text-[0.8125rem] leading-relaxed text-muted">
+        <span className="max-w-3xl">{INTERFACES[active].screen.caption}</span>
+        <span>Ekran görüntüsü · Model v1.0, demo verisi</span>
+      </figcaption>
+    </figure>
+  )
+}
+
 function ProductSection() {
   return (
     <Section
@@ -419,6 +502,7 @@ function ProductSection() {
       title="Kredi sürecinin üç rolü için üç arayüz"
       lead="Tahsis ekibi karar verir, portföy ekibi izler, model ekibi parametreleri yönetir. Üç arayüz aynı hesaplama motorunu ve aynı model sürümünü paylaşır."
     >
+      <ProductScreens />
       <div className="grid border-y border-navy lg:grid-cols-3 lg:divide-x lg:divide-line">
         {INTERFACES.map((it, i) => (
           <button
@@ -715,7 +799,20 @@ function Closing() {
             ))}
           </nav>
         </Container>
-        <Container className="pb-8 text-xs leading-relaxed text-[#7f8ba0]">Demodaki firma adları ve tüm finansal veriler hayalidir.</Container>
+        <Container className="flex flex-wrap justify-between gap-x-8 gap-y-2 pb-8 text-xs leading-relaxed text-[#7f8ba0]">
+          <span>
+            © 2026 AlphaAnalytica
+            {CONTACT_EMAIL && (
+              <>
+                {' · '}
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-[#b9c3d3] underline-offset-4 transition-colors hover:text-white hover:underline">
+                  {CONTACT_EMAIL}
+                </a>
+              </>
+            )}
+          </span>
+          <span>Demodaki firma adları ve tüm finansal veriler hayalidir.</span>
+        </Container>
       </div>
     </footer>
   )

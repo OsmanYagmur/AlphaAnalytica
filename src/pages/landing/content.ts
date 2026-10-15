@@ -165,16 +165,28 @@ export const INTERFACES = [
     title: 'Tahsis Yöneticisi',
     text: 'Başvuru kuyruğu, firma değerlendirmesi ve kredi kararı.',
     points: ['Nihai skor, harf notu ve temerrüt olasılığı', 'Geleneksel, alternatif veri, KKB ve piyasa istihbaratı sekmeleri', 'Sistem önerisi: limit, teminat, vade, fiyat, ürün kırılımı', 'Onay, red ve gerekçeli revize; karar geçmişi'],
+    screen: {
+      caption: 'Firma değerlendirmesi, Defne Kırtasiye: nihai skor, harf notu, temerrüt olasılığı, skoru etkileyen faktörler ve sistem önerisi.',
+      alt: 'Tahsis Yöneticisi ekranı: Defne Kırtasiye firma değerlendirmesi',
+    },
   },
   {
     title: 'Portföy Yöneticisi',
     text: 'Onaylanan kredilerin güncel veriyle izlenmesi.',
     points: ['Not ve sektör dağılımı, kullandırılan risk', 'Erken uyarıdaki ve diğer bankalarda riski artan firmalar', '12 aylık skor trendi', 'Sistem görüşü ile tahsis kararının karşılaştırması'],
+    screen: {
+      caption: 'Firma izleme, Mavi Sepet E-Ticaret: düşen skor trendi, erken uyarı sinyalleri ve karar anındaki sistem görüşüyle karşılaştırma.',
+      alt: 'Portföy Yöneticisi ekranı: Mavi Sepet E-Ticaret firma detayı',
+    },
   },
   {
     title: 'Model Yöneticisi',
     text: 'Modelin tüm parametrelerinin yönetildiği panel.',
     points: ['Ağırlıklar, eşikler, sektör göstergeleri ve sezon endeksleri', 'Kaydetmeden önce tüm portföyde etki önizlemesi', 'Şelale grafiği ve duyarlılık analizi', 'Sürümleme, denetim izi ve JSON içe/dışa aktarma'],
+    screen: {
+      caption: 'Etki simülasyonu: alternatif veri ağırlığı düşürüldüğünde notu ve limiti değişen firmalar, kaydetmeden önce görünür.',
+      alt: 'Model Yöneticisi ekranı: etki simülasyonu',
+    },
   },
 ] as const
 
@@ -288,3 +300,6 @@ export const RISKS: { risk: string; measure: string }[] = [
 ]
 
 export const SLOGAN = 'Bilançonun ötesini görün.'
+
+/** İletişim e-postası (R23). Boşken tanıtım sayfasının alt bilgisinde iletişim satırı gösterilmez. */
+export const CONTACT_EMAIL: string | null = null

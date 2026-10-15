@@ -96,6 +96,20 @@ python3 scripts/mizan_pdf.py mizan.json docs/mizanlar
 
 (Python tarafı `reportlab` ve `pypdf` paketlerini gerektirir.)
 
+## Tanıtım sayfası görselleri
+
+Tanıtım sayfasının "Ürün" bölümündeki üç ekran görüntüsü (`src/assets/screens/`, 1x ve 2x WebP) ve paylaşım görseli (`public/og-image.png`, 1200×630) makinedeki Google Chrome ile, Model v1.0 ve başlangıç demo verisiyle üretilir. Arayüz veya demo verisi değiştiğinde yeniden üretin. Geliştirme sunucusu ayrı bir terminalde açıkken:
+
+```bash
+npm i --no-save puppeteer-core
+```
+
+```bash
+node scripts/screenshots.mjs
+```
+
+`puppeteer-core` `package.json`'a eklenmez. Chrome başka bir yerdeyse yolunu `CHROME_PATH` ile verin. Paylaşım görselinin tam adresi Vercel derlemesinde sitenin ana adresinden (`VERCEL_PROJECT_PRODUCTION_URL`) otomatik yazılır.
+
 ## Proje yapısı
 
 ```
