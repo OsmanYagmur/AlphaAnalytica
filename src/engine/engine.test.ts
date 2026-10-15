@@ -132,6 +132,13 @@ describe('Demo verisi bütünlüğü', () => {
     expect(Math.abs(s.netSales - fy.reduce((a, b) => a + b, 0))).toBeLessThan(0.02)
     expect(f.traditional.taxReturn.netSales).toBeGreaterThan(0)
   })
+
+  it.each(FIRMS.map((f) => [f.id, f] as const))('%s: beyanname farkı net kâra ya da onun yarısına/iki katına denk gelmez', (_, f) => {
+    // Üreteçte net kâr marjı ile beyanname farkı oranı aynı seçilirse iki tutar kuruşu kuruşuna eşit çıkar (R22)
+    const s = deriveFinancialStatement(f.traditional.trialBalance, f.traditional.supplement)
+    const ratio = Math.abs(s.netProfit) / Math.abs(s.netSales - f.traditional.taxReturn.netSales)
+    for (const k of [0.5, 1, 2]) expect(Math.abs(ratio / k - 1)).toBeGreaterThan(0.005)
+  })
 })
 
 describe('Başlangıç karar durumları', () => {

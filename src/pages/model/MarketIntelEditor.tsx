@@ -4,7 +4,7 @@ import { ImpactBadge } from '../../components/MarketIntel'
 import { ModelShell } from '../../components/model/ModelShell'
 import { showToast } from '../../components/toast'
 import { Button, Card, Field, Modal, SegmentedControl, cx, inputClass } from '../../components/ui'
-import { INTEL_IMPACT_LABELS, negativeSignalCount, type IntelImpact, type MarketIntelItem } from '../../data'
+import { DEMO_DATE, INTEL_IMPACT_LABELS, negativeSignalCount, type IntelImpact, type MarketIntelItem } from '../../data'
 import { SECTOR_IDS, type SectorId } from '../../engine/modelConfig'
 import { formatDate } from '../../lib/format'
 import { USERS, actions, useAppState } from '../../store/appStore'
@@ -15,12 +15,7 @@ const IMPLICATION_MAX = 400
 
 type Draft = Omit<MarketIntelItem, 'id'> & { id: string | null }
 
-function todayIso(): string {
-  const d = new Date()
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-const EMPTY_DRAFT: Draft = { id: null, title: '', summary: '', impact: 'neutral', source: '', sourceUrl: '', date: todayIso() }
+const EMPTY_DRAFT: Draft = { id: null, title: '', summary: '', impact: 'neutral', source: '', sourceUrl: '', date: DEMO_DATE }
 
 function draftErrors(d: Draft): Partial<Record<keyof Draft, string>> {
   const e: Partial<Record<keyof Draft, string>> = {}
@@ -132,7 +127,7 @@ export function ModelMarketIntel() {
           title={`${label} · maddeler`}
           subtitle={`Son güncelleme: ${formatDate(intel.lastUpdated)} · ${intel.items.length} madde`}
           actions={
-            <Button size="sm" variant="primary" icon={<Plus size={14} />} onClick={() => (setShowErrors(false), setDraft({ ...EMPTY_DRAFT, date: todayIso() }))}>
+            <Button size="sm" variant="primary" icon={<Plus size={14} />} onClick={() => (setShowErrors(false), setDraft(EMPTY_DRAFT))}>
               Yeni madde
             </Button>
           }

@@ -17,6 +17,7 @@ import {
   type ModelConfig,
   type SectorId,
 } from '../engine/modelConfig'
+import { demoNowIso } from '../lib/demoClock'
 import type { AppState, AuditEntry, Decision, FinalTerms, ModelVersion, Role, SystemView } from './types'
 
 const KEYS = {
@@ -32,9 +33,9 @@ const KEYS = {
 /**
  * Demo verisinin (firmalar, başlangıç kararları) sürümü. Değiştiğinde tarayıcıda
  * kayıtlı kararlar ve karar geçmişi başlangıç durumuna döner; model sürümleri korunur.
- * R7: KKB verisi ve güncellenen başlangıç kararları.
+ * R7: KKB verisi ve güncellenen başlangıç kararları. R22: demo günü ve başvuru tarihleri.
  */
-const DATA_VERSION = 'r7'
+const DATA_VERSION = 'r22'
 
 export const USERS: Record<Role, { name: string; title: string }> = {
   tahsis: { name: 'Elif Karaca', title: 'Tahsis Yöneticisi' },
@@ -380,7 +381,7 @@ export const actions = {
    * Konfigürasyonu yeni sürüm olarak kaydeder (numara otomatik artar), taslağı
    * temizler; `activate` ise yeni sürüm aktif model olur. Yeni sürüm numarasını döner.
    */
-  saveVersion(config: ModelConfig, note: string, author: string, activate: boolean, at = new Date().toISOString()): string {
+  saveVersion(config: ModelConfig, note: string, author: string, activate: boolean, at = demoNowIso()): string {
     let created = ''
     setState((s) => {
       created = nextVersionNumber(s.versions)
@@ -398,7 +399,7 @@ export const actions = {
     return created
   },
   /** Mevcut bir sürümü aktif model yapar (v1.0'a dönüş dahil). */
-  activateVersion(version: string, author: string, at = new Date().toISOString()): void {
+  activateVersion(version: string, author: string, at = demoNowIso()): void {
     setState((s) => {
       if (!s.versions.some((v) => v.version === version) || s.activeVersion === version) return s
       const action = version === BASE_MODEL_VERSION ? `${BASE_MODEL_VERSION} varsayılanlarına dönüldü` : `${version} aktif yapıldı`
@@ -407,7 +408,7 @@ export const actions = {
   },
   /** Bir sektörün piyasa istihbaratını kaydeder; son güncelleme tarihi bugüne çekilir. */
   saveSectorIntel(sectorId: SectorId, intel: SectorIntel, author: string, summary: string): void {
-    const at = new Date().toISOString()
+    const at = demoNowIso()
     setState((s) => ({
       ...s,
       marketIntel: { ...s.marketIntel, [sectorId]: { ...intel, lastUpdated: localDate(at) } },
@@ -416,7 +417,7 @@ export const actions = {
   },
   /** Bir sektörün piyasa istihbaratını araştırma verisine (varsayılan) döndürür. */
   resetSectorIntel(sectorId: SectorId, author: string, sectorLabel: string): void {
-    const at = new Date().toISOString()
+    const at = demoNowIso()
     setState((s) => ({
       ...s,
       marketIntel: { ...s.marketIntel, [sectorId]: structuredClone(DEFAULT_MARKET_INTEL[sectorId]) },

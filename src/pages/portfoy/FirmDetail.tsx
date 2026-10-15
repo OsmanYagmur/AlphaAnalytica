@@ -190,7 +190,8 @@ function Monitoring({ view }: { view: FirmView }) {
         .sort((a, b) => (a.stats.score ?? Infinity) - (b.stats.score ?? Infinity)),
     [indicators, view.firm.alternative, view.config, period],
   )
-  const periodMonths = rows.find((r) => r.stats.months.length > 0)?.stats.months ?? []
+  const periodMonths = rows.find((r) => r.stats.basis === 'period' && r.stats.months.length > 0)?.stats.months ?? []
+  const hasSeasonal = rows.some((r) => r.stats.basis === 'season')
   const hasSignals = ev.earlyWarnings.critical.length > 0 || ev.earlyWarnings.watch.length > 0
   return (
     <Card title="Erken uyarı ve izleme" subtitle={`Aktif model ve güncel veriyle · ${periodCaption(periodMonths, period)}`}>
@@ -224,7 +225,10 @@ function Monitoring({ view }: { view: FirmView }) {
         <p className="label-caps">İzlenmesi gereken göstergeler</p>
         <PeriodSelector value={period} onChange={setPeriod} />
       </div>
-      <p className="mb-2 text-xs text-muted">Seçili dönemde zayıftan güçlüye; tutar dönem ortalaması, yüzde {formatPeriodComparison(period)} değişim.</p>
+      <p className="mb-2 text-xs text-muted">
+        Seçili dönemde zayıftan güçlüye; tutar dönem ortalaması, yüzde {formatPeriodComparison(period)} değişim.
+        {hasSeasonal && ' Sezon göstergeleri sezon aylarını önceki sezonla karşılaştırır.'}
+      </p>
       <ul className="space-y-2.5">
         {rows.map(({ id, ind, stats }) => (
           <li key={id} className="border-b border-line pb-2.5 text-sm last:border-b-0">
@@ -236,6 +240,7 @@ function Monitoring({ view }: { view: FirmView }) {
               <div className="flex flex-wrap items-baseline gap-x-2">
                 <span className="num text-ink">{formatSeriesAverage(stats.average, ind.seriesUnit)}</span>
                 <PeriodChange stats={stats} />
+                {stats.basis === 'season' && <span className="text-xs text-muted">sezon</span>}
               </div>
               {stats.spark.values.length > 0 && <Sparkline values={stats.spark.values} months={stats.spark.months} height={28} />}
             </div>

@@ -144,6 +144,39 @@ describe('computeIndicatorPeriod', () => {
   })
 })
 
+describe('sezon dönemi göstergesi (R22)', () => {
+  const seasonIndicator: AlternativeIndicatorConfig = { ...yoyIndicator, label: 'Sezon', seriesUnit: 'tl', measure: { kind: 'periodChange', calendarMonths: [2, 8, 9] } }
+  // Geçen yıl sezon ayları 200, bu yıl 250; diğer aylar 100 (MONTHS: 2024-09 … 2026-08)
+  const vals = MONTHS.map((m, i) => ([2, 8, 9].includes(Number(m.slice(5))) ? (i < 12 ? 200 : 250) : 100))
+
+  it('son 12 aydaki sezon aylarını önceki yılın aynı aylarıyla karşılaştırır, dönem seçiminden bağımsızdır', () => {
+    const s = computeIndicatorPeriod(seasonIndicator, input(vals), 3, config)
+    expect(s.basis).toBe('season')
+    expect(s.months).toEqual(['2025-09', '2026-02', '2026-08'])
+    expect(s.previousMonths).toEqual(['2024-09', '2025-02', '2025-08'])
+    expect(s.average).toBeCloseTo(250, 12)
+    expect(s.previousAverage).toBeCloseTo(200, 12)
+    expect(s.change).toBeCloseTo(0.25, 12)
+    expect(s.spark.months).toEqual(MONTHS.slice(-12))
+    for (const period of [1, 6, 12]) {
+      const other = computeIndicatorPeriod(seasonIndicator, input(vals), period, config)
+      expect({ ...other, periodMonths: 3 }).toEqual(s)
+    }
+  })
+
+  it('okul sezonu kartı POS ciro kartını tekrar etmez (aynı kaynak seri)', () => {
+    const firm = getFirm('defne-kirtasiye')!
+    const { posRevenue, schoolSeason } = config.sectors.stationery.indicators
+    const pos = computeIndicatorPeriod(posRevenue, firm.alternative, 3, config)
+    const season = computeIndicatorPeriod(schoolSeason, firm.alternative, 3, config)
+    expect(pos.basis).toBe('period')
+    expect(season.basis).toBe('season')
+    expect(season.average).not.toBeCloseTo(pos.average!, 0)
+    // Sezon aylarının sayısı her iki yılda eşit: kartın değişimi skora giren değerle aynıdır
+    expect(season.change).toBeCloseTo(evaluateFirm(firm, config).alternative.indicators.schoolSeason.value!, 12)
+  })
+})
+
 describe('dönem seçimi skoru etkilemez', () => {
   it('tüm demo firmalarında her dönem için hesaplama yapılır; değerlendirme sonucu değişmez', () => {
     for (const firm of FIRMS) {
@@ -151,7 +184,7 @@ describe('dönem seçimi skoru etkilemez', () => {
       for (const [, ind] of sectorIndicators(config, firm.sectorId)) {
         for (const period of [1, 3, 6, 12]) {
           const s = computeIndicatorPeriod(ind, firm.alternative, period, config)
-          expect(s.months).toHaveLength(period)
+          expect(s.months).toHaveLength(ind.measure.kind === 'periodChange' ? ind.measure.calendarMonths.length : period)
           expect(s.average).not.toBeNull()
         }
       }

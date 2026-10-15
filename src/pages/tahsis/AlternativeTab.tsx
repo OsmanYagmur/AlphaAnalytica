@@ -15,9 +15,9 @@ import { formatIndicatorValue, formatPeriodComparison, formatScore, formatSeries
 
 const STRENGTH_TONE = { Güçlü: 'positive', Orta: 'warning', Zayıf: 'negative' } as const
 
-/** Seçili dönemin ayları (ilk verisi olan göstergeden). */
+/** Seçili dönemin ayları (ilk verisi olan, sezon dönemi olmayan göstergeden). */
 function periodMonthsOf(stats: Record<string, IndicatorPeriodStats>): string[] {
-  return Object.values(stats).find((s) => s.months.length > 0)?.months ?? []
+  return Object.values(stats).find((s) => s.basis === 'period' && s.months.length > 0)?.months ?? []
 }
 
 export function AlternativeTab({
@@ -90,8 +90,17 @@ export function AlternativeTab({
                   <PeriodChange stats={stats} />
                 </div>
                 <div className="flex items-baseline justify-between gap-3 text-xs text-muted">
-                  <span>{period === 1 ? 'Dönem değeri' : 'Dönem ortalaması (aylık)'}</span>
-                  <span>{formatPeriodComparison(period)}</span>
+                  {stats.basis === 'season' ? (
+                    <>
+                      <span>Sezon aylarının ortalaması (aylık)</span>
+                      <span className="whitespace-nowrap">önceki sezona göre</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{period === 1 ? 'Dönem değeri' : 'Dönem ortalaması (aylık)'}</span>
+                      <span className="whitespace-nowrap">{formatPeriodComparison(period)}</span>
+                    </>
+                  )}
                 </div>
                 <div className="mt-2">
                   {stats.spark.values.length > 0 ? (

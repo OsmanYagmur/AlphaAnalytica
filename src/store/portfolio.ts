@@ -51,6 +51,8 @@ export interface PortfolioSummary {
   utilized: number
   gradeCounts: Record<CreditGrade, number>
   sectorLimits: { sectorId: SectorId; limit: number; count: number }[]
+  /** Onaylı limiti en büyük firma ve toplam limitteki payı (tek firma yoğunlaşması). */
+  largest: { view: FirmView; share: number } | null
   warnings: FirmView[]
 }
 
@@ -65,12 +67,15 @@ export function summarizePortfolio(views: FirmView[], grades: readonly CreditGra
     e.count++
     bySector.set(v.firm.sectorId, e)
   }
+  const totalLimit = portfolio.reduce((a, v) => a + approvedLimit(v), 0)
+  const largestView = portfolio.reduce<FirmView | null>((top, v) => (!top || approvedLimit(v) > approvedLimit(top) ? v : top), null)
   return {
     firmCount: portfolio.length,
-    totalLimit: portfolio.reduce((a, v) => a + approvedLimit(v), 0),
+    totalLimit,
     utilized: portfolio.reduce((a, v) => a + utilizedAmount(v), 0),
     gradeCounts,
     sectorLimits: [...bySector.entries()].map(([sectorId, e]) => ({ sectorId, ...e })).sort((a, b) => b.limit - a.limit),
+    largest: largestView && totalLimit > 0 ? { view: largestView, share: approvedLimit(largestView) / totalLimit } : null,
     warnings: portfolio.filter(hasEarlyWarning),
   }
 }

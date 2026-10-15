@@ -20,6 +20,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { DEMO_DATE } from '../data'
+import { formatDate } from '../lib/format'
 import { canNavigate, navigate, usePath } from '../lib/router'
 import { USERS, actions, useAppState } from '../store/appStore'
 import type { Role } from '../store/types'
@@ -163,7 +165,10 @@ export function CornerLabels() {
 
 export function DemoDataTag() {
   return (
-    <span className="inline-flex items-center rounded border border-[#ecdcbc] bg-warning-soft px-1.5 py-0.5 text-[0.6875rem] font-medium text-warning">
+    <span
+      title={`Hayali firmalar · demo günü ${formatDate(`${DEMO_DATE}T00:00:00`)}`}
+      className="inline-flex items-center rounded border border-[#ecdcbc] bg-warning-soft px-1.5 py-0.5 text-[0.6875rem] font-medium text-warning"
+    >
       Demo Verisi
     </span>
   )

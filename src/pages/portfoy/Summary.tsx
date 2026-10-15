@@ -113,18 +113,31 @@ export function PortfolioSummary() {
                       {config.sectors[s.sectorId].label}
                       <span className="ml-1.5 text-xs text-muted">{s.count} firma</span>
                     </span>
-                    <span className="num text-ink">
-                      {formatTLShort(s.limit)} <span className="text-xs text-muted">· {formatPercent(share, 0)}</span>
+                    <span className="num whitespace-nowrap text-ink">
+                      {formatTLShort(s.limit)} <span className="text-xs text-muted">· {formatPercent(share)}</span>
                     </span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-sm bg-subtle">
-                    <div className="h-full bg-accent" style={{ width: `${share * 100}%` }} />
+                    <div className="h-full bg-accent" style={{ width: `${share * 100}%`, minWidth: share > 0 ? 2 : 0 }} />
                   </div>
                 </div>
               )
             })}
             {summary.sectorLimits.length === 0 && <p className="text-sm text-muted">Portföyde onaylı limit yok.</p>}
           </div>
+          {summary.largest && summary.firmCount > 1 && (
+            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-line pt-3 text-xs text-muted">
+              <span>
+                En büyük tek firma: <span className="text-ink">{summary.largest.view.firm.name}</span> · onaylı limitteki payı{' '}
+                <span className="num text-ink">{formatPercent(summary.largest.share)}</span>
+              </span>
+              {segment === 'all' && summary.largest.view.firm.segment === 'holding' && (
+                <button type="button" onClick={() => setSegment('sme')} className="whitespace-nowrap font-medium text-accent hover:underline">
+                  KOBİ dağılımını göster
+                </button>
+              )}
+            </div>
+          )}
         </Card>
       </div>
 

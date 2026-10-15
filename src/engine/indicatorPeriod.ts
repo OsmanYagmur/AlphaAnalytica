@@ -5,13 +5,18 @@
  * döneme göre değişim, seçili dönemi kapsayan mini grafik ve seçili döneme göre yeniden
  * hesaplanan Güçlü / Orta / Zayıf etiketi. Kredi skoru, not ve limit bu
  * hesaplamayı KULLANMAZ; motor kendi ölçüm pencereleriyle çalışmaya devam eder.
+ *
+ * Sezon dönemi göstergeleri (ör. okul sezonu, hasat dönemi) dönem seçiminden
+ * bağımsızdır (R22): değer son 12 aydaki sezon aylarının ortalaması, değişim önceki
+ * yılın aynı sezon aylarına göre, mini grafik son 12 ay.
  */
 
 import { computeIndicatorValue, resolveSourceSeries } from './alternativeScore'
 import { strengthLabel, type StrengthLabel } from './factors'
-import { mean } from './math'
+import { MONTHS_PER_YEAR, mean } from './math'
 import type { AlternativeIndicatorConfig, IndicatorMeasure, ModelConfig } from './modelConfig'
 import { normalize } from './normalize'
+import { calendarMonth } from './seasonality'
 import type { AlternativeInput } from './types'
 
 /** Eğilimli seviye ölçümünde regresyon için gereken en az ay. */
@@ -50,9 +55,14 @@ function favorability(ind: AlternativeIndicatorConfig, change: number | null): b
 
 export interface IndicatorPeriodStats {
   periodMonths: number
-  /** Seçili dönemin ayları ('YYYY-MM'); veri yetersizse boş. */
+  /**
+   * `period`: seçili dönem ve bir önceki eşit dönem. `season`: sezon dönemi göstergesi;
+   * son 12 aydaki sezon ayları ve önceki yılın aynı ayları (dönem seçiminden bağımsız).
+   */
+  basis: 'period' | 'season'
+  /** Seçili dönemin (sezonda: son 12 aydaki sezon aylarının) ayları ('YYYY-MM'); veri yetersizse boş. */
   months: string[]
-  /** Bir önceki eşit uzunluktaki dönemin ayları; veri yetersizse boş. */
+  /** Karşılaştırılan önceki dönemin ayları; veri yetersizse boş. */
   previousMonths: string[]
   /** Aylık kaynak verinin dönem ortalaması (birim: `seriesUnit`). */
   average: number | null
@@ -61,7 +71,7 @@ export interface IndicatorPeriodStats {
   change: number | null
   /** Değişim göstergenin yönüne göre olumlu mu (ör. iade oranındaki artış olumsuzdur). */
   favorable: boolean | null
-  /** Mini grafik: yalnızca seçili dönemin ayları (1 ayda çizgi için bir önceki ay da eklenir). */
+  /** Mini grafik: yalnızca seçili dönemin ayları (1 ayda çizgi için bir önceki ay da eklenir); sezonda son 12 ay. */
   spark: { months: string[]; values: number[] }
   /** Seçili döneme uyarlanmış ölçümle hesaplanan değer ve 0–100 puan. */
   value: number | null
@@ -80,8 +90,10 @@ export function computeIndicatorPeriod(
   periodMonths: number,
   config: ModelConfig,
 ): IndicatorPeriodStats {
+  const seasonal = ind.measure.kind === 'periodChange'
   const empty: IndicatorPeriodStats = {
     periodMonths,
+    basis: seasonal ? 'season' : 'period',
     months: [],
     previousMonths: [],
     average: null,
@@ -98,6 +110,7 @@ export function computeIndicatorPeriod(
 
   const n = series.length
   const months = input.months.slice(input.months.length - n)
+  if (ind.measure.kind === 'periodChange') return seasonStats(ind, ind.measure.calendarMonths, series, months, empty, config)
   const cur = n >= periodMonths ? series.slice(n - periodMonths) : null
   const prev = n >= 2 * periodMonths ? series.slice(n - 2 * periodMonths, n - periodMonths) : null
 
@@ -114,6 +127,7 @@ export function computeIndicatorPeriod(
 
   return {
     periodMonths,
+    basis: 'period',
     months: cur ? months.slice(n - periodMonths) : [],
     previousMonths: prev ? months.slice(n - 2 * periodMonths, n - periodMonths) : [],
     average,
@@ -121,6 +135,48 @@ export function computeIndicatorPeriod(
     change,
     favorable: favorability(ind, change),
     spark: { months: months.slice(n - sparkLength), values: series.slice(n - sparkLength) },
+    value,
+    score,
+    strength: score === null ? null : strengthLabel(score, config),
+  }
+}
+
+/** Sezon dönemi göstergesi: son 12 aydaki sezon ayları, önceki 12 aydaki aynı aylarla karşılaştırılır. */
+function seasonStats(
+  ind: AlternativeIndicatorConfig,
+  calendarMonths: readonly number[],
+  series: readonly number[],
+  months: readonly string[],
+  empty: IndicatorPeriodStats,
+  config: ModelConfig,
+): IndicatorPeriodStats {
+  const n = series.length
+  if (n < MONTHS_PER_YEAR) return empty
+  const selected = new Set(calendarMonths)
+  const seasonIndices = (from: number, to: number) => {
+    const out: number[] = []
+    for (let i = Math.max(0, from); i < to; i++) if (selected.has(calendarMonth(months[i]))) out.push(i)
+    return out
+  }
+  const cur = seasonIndices(n - MONTHS_PER_YEAR, n)
+  const prev = n >= 2 * MONTHS_PER_YEAR ? seasonIndices(n - 2 * MONTHS_PER_YEAR, n - MONTHS_PER_YEAR) : []
+  const average = cur.length > 0 ? mean(cur.map((i) => series[i])) : null
+  const previousAverage = prev.length > 0 ? mean(prev.map((i) => series[i])) : null
+  const change =
+    average !== null && previousAverage !== null && previousAverage > 0 && Number.isFinite(average / previousAverage)
+      ? average / previousAverage - 1
+      : null
+  const value = computeIndicatorValue(series, months, ind.measure)
+  const score = value === null ? null : normalize(value, ind.breakpoints)
+  return {
+    ...empty,
+    months: cur.map((i) => months[i]),
+    previousMonths: prev.map((i) => months[i]),
+    average,
+    previousAverage,
+    change,
+    favorable: favorability(ind, change),
+    spark: { months: months.slice(n - MONTHS_PER_YEAR), values: series.slice(n - MONTHS_PER_YEAR) },
     value,
     score,
     strength: score === null ? null : strengthLabel(score, config),

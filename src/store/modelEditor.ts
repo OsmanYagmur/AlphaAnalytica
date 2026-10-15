@@ -8,6 +8,7 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { diffConfigs, type ConfigChange } from '../engine/configDiff'
 import type { ModelConfig } from '../engine/modelConfig'
 import { validateModelConfig, type ValidationIssue } from '../engine/validation'
+import { demoNowIso } from '../lib/demoClock'
 import { deepEqual, getIn, setIn } from '../lib/objectPath'
 import { setNavigationGuard } from '../lib/router'
 import { FIRMS } from '../data'
@@ -80,7 +81,7 @@ export const editorActions = {
     currentWorking()
     working = config
     actions.appendModelLog({
-      at: new Date().toISOString(),
+      at: demoNowIso(),
       by: USERS.model.name,
       action: `JSON içe aktarıldı${sourceVersion ? ` (kaynak ${sourceVersion})` : ''}; çalışma kopyasına yüklendi`,
     })

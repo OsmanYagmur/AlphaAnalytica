@@ -9,6 +9,7 @@ import { diffConfigs } from '../../engine/configDiff'
 import { computeImpact } from '../../engine/impact'
 import { BASE_MODEL_VERSION, type ModelConfig } from '../../engine/modelConfig'
 import { exportModelConfig, parseModelConfigJson, type ImportResult } from '../../engine/schema'
+import { demoNow, demoNowIso } from '../../lib/demoClock'
 import { formatDateTime } from '../../lib/format'
 import { USERS, actions, activeConfig, useAppState } from '../../store/appStore'
 import { editorActions, useModelEditor } from '../../store/modelEditor'
@@ -28,8 +29,8 @@ function download(filename: string, text: string) {
 }
 
 function exportVersion(v: ModelVersion) {
-  download(`alphaanalytica-model-${v.version}.json`, exportModelConfig(v.config, v.version))
-  actions.appendModelLog({ at: new Date().toISOString(), by: USERS.model.name, action: `${v.version} JSON olarak dışa aktarıldı` })
+  download(`alphaanalytica-model-${v.version}.json`, exportModelConfig(v.config, v.version, demoNow()))
+  actions.appendModelLog({ at: demoNowIso(), by: USERS.model.name, action: `${v.version} JSON olarak dışa aktarıldı` })
 }
 
 /** Sürüm etkinleştirme / v1.0'a dönüş onay penceresi, beklenen etkiyle birlikte. */

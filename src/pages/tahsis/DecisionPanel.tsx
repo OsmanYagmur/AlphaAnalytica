@@ -5,6 +5,7 @@ import { Badge, Button, Card, DataRow, Field, Modal, NumberInput, StatusBadge, c
 import { REJECTION_REASONS, type RejectionReasonId } from '../../data'
 import { isJustificationRequired, limitDeviation } from '../../engine/decision'
 import { COLLATERAL_TYPE_IDS, COLLATERAL_TYPE_LABELS, PRODUCT_IDS, PRODUCT_LABELS, type ProductMix } from '../../engine/modelConfig'
+import { demoNowIso } from '../../lib/demoClock'
 import { formatDateTime, formatPercent, formatSignedPercent, formatTL } from '../../lib/format'
 import {
   USERS,
@@ -40,7 +41,7 @@ function baseDecision(view: FirmView): Pick<Decision, 'firmId' | 'modelVersion' 
     firmId: view.firm.id,
     modelVersion: view.modelVersion,
     decidedBy: USERS.tahsis.name,
-    decidedAt: new Date().toISOString(),
+    decidedAt: demoNowIso(),
     dataAsOf: months[months.length - 1],
     system: buildSystemView(view.evaluation),
     utilization: 0,

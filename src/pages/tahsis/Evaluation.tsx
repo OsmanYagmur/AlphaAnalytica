@@ -107,7 +107,14 @@ type TabId = 'traditional' | 'alternative' | 'kkb' | 'market'
 const TAB_SLUGS: Record<string, TabId> = { geleneksel: 'traditional', alternatif: 'alternative', kkb: 'kkb', piyasa: 'market' }
 
 function EvaluationContent({ view, initialTab }: { view: FirmView; initialTab?: string }) {
-  const [tab, setTab] = useState<TabId>((initialTab && TAB_SLUGS[initialTab]) || 'traditional')
+  const routeTab: TabId | undefined = initialTab ? TAB_SLUGS[initialTab] : undefined
+  const [tab, setTab] = useState<TabId>(routeTab ?? 'traditional')
+  // Aynı firma açıkken adresteki sekme değişirse (ör. …/alternatif → …/kkb) görünen sekme de değişir
+  const [shownRouteTab, setShownRouteTab] = useState(routeTab)
+  if (routeTab !== shownRouteTab) {
+    setShownRouteTab(routeTab)
+    if (routeTab) setTab(routeTab)
+  }
   const activeVersion = useActiveVersion()
   const months = view.firm.alternative.months
   const dataAsOf = view.decision?.dataAsOf ?? months[months.length - 1]

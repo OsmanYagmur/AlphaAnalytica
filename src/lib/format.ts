@@ -1,6 +1,7 @@
 /** tr-TR biçimlendirme yardımcıları. */
 
 import type { IndicatorUnit, SeriesUnit } from '../engine/modelConfig'
+import { demoNow } from './demoClock'
 
 const numberFormats = new Map<number, Intl.NumberFormat>()
 function nf(digits: number): Intl.NumberFormat {
@@ -79,8 +80,8 @@ export function formatYearMonth(ym: string): string {
   return `${MONTHS_SHORT[Number(ym.slice(5, 7)) - 1]} ${ym.slice(2, 4)}`
 }
 
-/** Bugünden geriye gün sayısı. */
-export function daysSince(isoDate: string, now = new Date()): number {
+/** Demo gününden (R22) geriye gün sayısı. */
+export function daysSince(isoDate: string, now = demoNow()): number {
   const start = new Date(`${isoDate.slice(0, 10)}T00:00:00`)
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   return Math.max(0, Math.round((today.getTime() - start.getTime()) / 86_400_000))

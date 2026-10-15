@@ -19,6 +19,14 @@ export const DATA_MONTHS: string[] = (() => {
 
 export const FISCAL_YEAR = 2025
 
+/**
+ * Demo günü (R22): uygulamanın "bugün" kabul ettiği sabit tarih. Bekleme süreleri ile
+ * yeni karar, model sürümü ve denetim izi kayıtlarının tarihi buna göre yazılır; demo
+ * hangi gün açılırsa açılsın aynı görünür. Veri ayları (Ağustos 2026'ya kadar), başvuru
+ * tarihleri ve piyasa istihbaratı araştırma tarihi (25.09.2026) bu günden öncedir.
+ */
+export const DEMO_DATE = '2026-09-29'
+
 /** mulberry32 */
 export function createRng(seed: number): () => number {
   let a = seed >>> 0
