@@ -1,6 +1,7 @@
 import { Check, Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { cx } from '../../components/ui'
+import { prefersReducedMotion } from '../../lib/a11y'
 
 const STEPS = [
   'Mizan okunuyor',
@@ -17,6 +18,11 @@ export function AnalysisAnimation({ firmName, onDone }: { firmName: string; onDo
   const [step, setStep] = useState(0)
 
   useEffect(() => {
+    // "Hareketi azalt" tercihinde adım animasyonu oynatılmaz
+    if (prefersReducedMotion()) {
+      onDone()
+      return
+    }
     if (step >= STEPS.length) {
       const t = window.setTimeout(onDone, 120)
       return () => window.clearTimeout(t)
@@ -26,10 +32,10 @@ export function AnalysisAnimation({ firmName, onDone }: { firmName: string; onDo
   }, [step, onDone])
 
   return (
-    <div className="flex min-h-[420px] items-center justify-center">
+    <div className="flex min-h-[420px] items-center justify-center" role="status" aria-live="polite" aria-label={`${firmName} analiz ediliyor`}>
       <div className="w-full max-w-md rounded-lg border border-line bg-surface p-6 shadow-card">
         <p className="label-caps">Analiz</p>
-        <p className="mt-1 text-[0.9375rem] font-semibold text-navy">{firmName}</p>
+        <p className="mt-1 text-base font-semibold text-navy">{firmName}</p>
         <ol className="mt-5 space-y-3">
           {STEPS.map((label, i) => {
             const done = i < step

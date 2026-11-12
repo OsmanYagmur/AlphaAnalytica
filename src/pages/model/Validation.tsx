@@ -1,7 +1,7 @@
 import { Info } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
-import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Scatter, Tooltip, XAxis, YAxis } from 'recharts'
-import { CHART_COLORS } from '../../components/charts'
+import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { CHART_COLORS, ChartFigure, LINE_STYLES, chartAxisLine, chartAxisTick, chartTooltipStyle } from '../../components/charts'
 import { ModelShell } from '../../components/model/ModelShell'
 import { Badge, Card, SegmentedControl, cx } from '../../components/ui'
 import { VALIDATION_CONVENTIONS, VALIDATION_DEVELOPMENT, VALIDATION_RECENT, VALIDATION_SAMPLE_INFO } from '../../data/validationSample'
@@ -11,8 +11,8 @@ import { useModelEditor } from '../../store/modelEditor'
 import { KpiCard } from '../portfoy/common'
 
 const CONV = VALIDATION_CONVENTIONS
-const tooltipStyle = { fontSize: 12, borderRadius: 4, border: '1px solid #DFE2DC' }
-const axisTick = { fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }
+const tooltipStyle = chartTooltipStyle
+const axisTick = chartAxisTick
 
 const CALIBRATION_LABELS: Record<CalibrationStatus, { label: string; tone: 'positive' | 'warning' | 'negative' | 'accent' | 'neutral' }> = {
   ok: { label: 'Uygun', tone: 'positive' },
@@ -45,8 +45,8 @@ function Compare({ active, draft, format, higherIsBetter = true }: { active: num
 function SimulationNote() {
   const { cohorts, perCohort, recentCount, recentCohort, outcomeMonths } = VALIDATION_SAMPLE_INFO
   return (
-    <div className="mb-4 flex items-start gap-2 rounded-md border border-[#ecdcbc] bg-warning-soft px-4 py-2.5 text-[0.8125rem] text-ink">
-      <Info size={15} className="mt-0.5 shrink-0 text-warning" />
+    <div className="mb-4 flex items-start gap-2 rounded-md border border-warning-line bg-warning-soft px-4 py-2.5 text-13 text-ink">
+      <Info size={15} className="mt-0.5 shrink-0 text-warning-mark" />
       <span>
         <span className="font-medium">Simülasyon verisi.</span> {cohorts[0]}–{cohorts[cohorts.length - 1]} yıllarında{' '}
         <span className="num">{formatNumber(cohorts.length * perCohort)}</span> sentetik geçmiş değerlendirme ({outcomeMonths} aylık temerrüt sonucuyla) ve {recentCohort} yılında{' '}
@@ -57,20 +57,23 @@ function SimulationNote() {
 }
 
 function Formula({ children }: { children: ReactNode }) {
-  return <p className="mt-3 rounded border border-line bg-subtle px-3 py-2 font-mono text-[0.75rem] leading-relaxed text-ink">{children}</p>
+  return <p className="mt-3 rounded border border-line bg-subtle px-3 py-2 font-mono text-xs leading-relaxed text-ink">{children}</p>
 }
 
 const SCORE_ROWS = [
-  { key: 'final', label: 'Nihai skor (S)', color: CHART_COLORS.navy },
-  { key: 'traditional', label: 'Geleneksel skor (G)', color: CHART_COLORS.petrol },
-  { key: 'alternative', label: 'Alternatif skor (A)', color: CHART_COLORS.petrolLight },
+  { key: 'final', label: 'Nihai skor (S)', color: CHART_COLORS.navy, dash: LINE_STYLES[0], dashLabel: 'düz çizgi' },
+  { key: 'traditional', label: 'Geleneksel skor (G)', color: CHART_COLORS.petrol, dash: LINE_STYLES[1], dashLabel: 'kesikli çizgi' },
+  { key: 'alternative', label: 'Alternatif skor (A)', color: CHART_COLORS.petrolLight, dash: LINE_STYLES[2], dashLabel: 'noktalı çizgi' },
 ] as const
 
 function DiscriminationCard({ shown, active, draft }: { shown: ModelValidationResult; active: ModelValidationResult; draft: ModelValidationResult | null }) {
   return (
     <Card title="Ayrıştırma gücü" subtitle="Temerrüde düşen ve düşmeyen firmaların skorla ne kadar iyi ayrıldığı">
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="h-72">
+        <ChartFigure
+          chartClassName="h-72"
+          summary={`ROC eğrileri: nihai skorun Gini değeri ${f3(shown.final.gini)}, geleneksel skorun ${f3(shown.traditional.gini)}, alternatif skorun ${f3(shown.alternative.gini)}. Eğri köşegenden uzaklaştıkça ayrıştırma güçlenir.`}
+        >
           <ResponsiveContainer width="100%" height="100%">
             <LineChart margin={{ top: 8, right: 12, bottom: 18, left: -4 }}>
               <CartesianGrid stroke={CHART_COLORS.grid} />
@@ -81,20 +84,20 @@ function DiscriminationCard({ shown, active, draft }: { shown: ModelValidationRe
                 ticks={[0, 0.25, 0.5, 0.75, 1]}
                 tickFormatter={(v: number) => formatPercent(v, 0)}
                 tick={axisTick}
-                axisLine={{ stroke: '#DFE2DC' }}
+                axisLine={chartAxisLine}
                 tickLine={false}
                 label={{ value: 'Temerrüde düşmeyenlerin birikimli payı', position: 'insideBottom', offset: -10, fontSize: 10, fill: CHART_COLORS.axis }}
               />
               <YAxis type="number" domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={(v: number) => formatPercent(v, 0)} tick={axisTick} axisLine={false} tickLine={false} />
-              <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 1, y: 1 }]} stroke="#C9CEC6" strokeDasharray="4 4" />
+              <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 1, y: 1 }]} stroke={CHART_COLORS.reference} strokeDasharray="4 4" />
               <Tooltip contentStyle={tooltipStyle} formatter={(v) => formatPercent(Number(v), 1)} labelFormatter={(v) => `Düşmeyenler: ${formatPercent(Number(v), 1)}`} />
-              <Legend verticalAlign="top" height={24} iconType="plainline" wrapperStyle={{ fontSize: 11, color: '#56606E' }} />
+              <Legend verticalAlign="top" height={24} iconType="plainline" wrapperStyle={{ fontSize: 11, color: CHART_COLORS.text }} />
               {SCORE_ROWS.map((r) => (
-                <Line key={r.key} data={(shown[r.key] as Discrimination).roc} dataKey="tpr" name={r.label} stroke={r.color} strokeWidth={r.key === 'final' ? 2.25 : 1.5} dot={false} isAnimationActive={false} />
+                <Line key={r.key} data={(shown[r.key] as Discrimination).roc} dataKey="tpr" name={r.label} stroke={r.color} strokeWidth={r.key === 'final' ? 2.25 : 1.75} strokeDasharray={r.dash} dot={false} isAnimationActive={false} />
               ))}
             </LineChart>
           </ResponsiveContainer>
-        </div>
+        </ChartFigure>
         <div className="min-w-0">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[420px] text-sm">
@@ -113,7 +116,9 @@ function DiscriminationCard({ shown, active, draft }: { shown: ModelValidationRe
                   return (
                     <tr key={r.key} className="border-b border-line last:border-b-0">
                       <td className="py-2 pr-3">
-                        <span className="mr-2 inline-block h-0.5 w-3 align-middle" style={{ background: r.color }} />
+                        <svg width="20" height="6" aria-hidden="true" className="mr-2 inline-block align-middle">
+                        <line x1="0" y1="3" x2="20" y2="3" stroke={r.color} strokeWidth="2" strokeDasharray={r.dash} />
+                      </svg>
                         <span className={r.key === 'final' ? 'font-medium text-ink' : 'text-ink'}>{r.label}</span>
                       </td>
                       <td className="num py-2 pr-3 text-right">
@@ -131,7 +136,7 @@ function DiscriminationCard({ shown, active, draft }: { shown: ModelValidationRe
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-[0.8125rem] leading-relaxed text-muted">
+          <p className="mt-3 text-13 leading-relaxed text-muted">
             Bileşenler tek başına kullanıldığında ayrıştırma gücü düşer; nihai skor ikisini birleştirerek her birinden daha iyi ayrıştırır. Eğri köşegenden ne kadar uzaksa
             ayrıştırma o kadar güçlüdür.
           </p>
@@ -183,24 +188,43 @@ function CohortCard({ shown }: { shown: ModelValidationResult }) {
 
 function CalibrationCard({ shown }: { shown: ModelValidationResult }) {
   const rows = shown.calibration.filter((g) => g.status !== 'empty')
-  const data = rows.map((g) => ({ grade: g.grade, observed: g.observedRate, expected: g.expectedRate }))
+  // Oranlar nottan nota 100 kat değiştiği için grafik gözlenen / beklenen oranını gösterir: 1 = tam uyum
+  const data = rows.map((g) => ({ grade: g.grade, ratio: g.expectedRate > 0 ? g.observedRate / g.expectedRate : 0, observed: g.observedRate, expected: g.expectedRate, status: g.status }))
+  const ratioMax = Math.max(2, Math.ceil(Math.max(...data.map((d) => d.ratio)) * 2) / 2)
+  const off = rows.filter((g) => g.status === 'watch' || g.status === 'fail')
   const { warnLevel, failLevel } = CONV.binomial
   return (
     <Card title="Kalibrasyon" subtitle="Her notta gözlenen temerrüt oranı ile modelin ortalama temerrüt olasılığı">
       <div className="grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div className="h-64">
+        <ChartFigure
+          chartClassName="h-64"
+          showSummary
+          summary={`Çubuklar gözlenen temerrüt oranının beklenene (ortalama PD) oranıdır; 1 çizgisi tam uyumdur. ${
+            off.length === 0 ? 'Hiçbir notta gözlenen oran beklenenin anlamlı ölçüde üstünde değil.' : `Beklenenin anlamlı ölçüde üstünde: ${off.map((g) => g.grade).join(', ')}.`
+          }`}
+        >
           <ResponsiveContainer width="100%" height="100%">
-            <ComposedChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -4 }}>
+            <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
               <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-              <XAxis dataKey="grade" tick={axisTick} axisLine={{ stroke: '#DFE2DC' }} tickLine={false} />
-              <YAxis tickFormatter={(v: number) => formatPercent(v, 0)} tick={axisTick} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={tooltipStyle} formatter={(v) => formatPercent(Number(v), 2)} />
-              <Legend verticalAlign="top" height={24} wrapperStyle={{ fontSize: 11, color: '#56606E' }} />
-              <Bar dataKey="observed" name="Gözlenen oran" fill={CHART_COLORS.petrolLight} isAnimationActive={false} />
-              <Scatter dataKey="expected" name="Ortalama PD" fill={CHART_COLORS.navy} shape="diamond" isAnimationActive={false} />
-            </ComposedChart>
+              <XAxis dataKey="grade" tick={axisTick} axisLine={chartAxisLine} tickLine={false} />
+              <YAxis domain={[0, ratioMax]} tickFormatter={(v: number) => `${formatNumber(v, 1)}×`} tick={axisTick} axisLine={false} tickLine={false} />
+              <Tooltip
+                cursor={{ fill: CHART_COLORS.hover }}
+                contentStyle={tooltipStyle}
+                formatter={(v, _n, item) => {
+                  const d = item.payload as (typeof data)[number]
+                  return [`${formatNumber(Number(v), 2)}× (gözlenen ${pct(d.observed)}, beklenen ${pct(d.expected)})`, 'Gözlenen / beklenen']
+                }}
+              />
+              <ReferenceLine y={1} stroke={CHART_COLORS.navy} strokeDasharray="4 3" label={{ value: 'tam uyum', position: 'insideTopRight', fontSize: 11, fill: CHART_COLORS.axis }} />
+              <Bar dataKey="ratio" maxBarSize={44} isAnimationActive={false}>
+                {data.map((d) => (
+                  <Cell key={d.grade} fill={d.status === 'fail' ? CHART_COLORS.negative : d.status === 'watch' ? CHART_COLORS.warning : CHART_COLORS.petrolLight} />
+                ))}
+              </Bar>
+            </BarChart>
           </ResponsiveContainer>
-        </div>
+        </ChartFigure>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-sm">
             <thead>
@@ -252,19 +276,22 @@ function StabilityCard({ shown }: { shown: ModelValidationResult }) {
       actions={<Badge tone={STABILITY_LABELS[s.status].tone}>PSI {f3(s.psi)} · {STABILITY_LABELS[s.status].label}</Badge>}
     >
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="h-64">
+        <ChartFigure
+          chartClassName="h-64"
+          summary={`Not dağılımı: geliştirme örneklemi ve güncel başvurular. PSI ${f3(s.psi)} (${STABILITY_LABELS[s.status].label}).`}
+        >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -4 }}>
               <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-              <XAxis dataKey="grade" tick={axisTick} axisLine={{ stroke: '#DFE2DC' }} tickLine={false} />
+              <XAxis dataKey="grade" tick={axisTick} axisLine={chartAxisLine} tickLine={false} />
               <YAxis tickFormatter={(v: number) => formatPercent(v, 0)} tick={axisTick} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={tooltipStyle} formatter={(v) => formatPercent(Number(v), 1)} cursor={{ fill: '#ECEEE8' }} />
-              <Legend verticalAlign="top" height={24} wrapperStyle={{ fontSize: 11, color: '#56606E' }} />
+              <Tooltip contentStyle={tooltipStyle} formatter={(v) => formatPercent(Number(v), 1)} cursor={{ fill: CHART_COLORS.hover }} />
+              <Legend verticalAlign="top" height={24} wrapperStyle={{ fontSize: 11, color: CHART_COLORS.text }} />
               <Bar dataKey="development" name="Geliştirme örneklemi" fill={CHART_COLORS.navy} isAnimationActive={false} />
               <Bar dataKey="recent" name="Güncel başvurular" fill={CHART_COLORS.petrolLight} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </ChartFigure>
         <div>
           <table className="w-full text-sm">
             <thead>
@@ -310,7 +337,7 @@ export function ModelValidation() {
     <ModelShell title="Model Doğrulama">
       <SimulationNote />
       {draft && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-surface px-4 py-2.5 text-[0.8125rem]">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-surface px-4 py-2.5 text-13">
           <span className="text-ink">
             Aktif modele göre <span className="num">{e.pending.length}</span> parametre değişikliği var; özet ölçüler "aktif → taslak" olarak gösterilir.
           </span>
@@ -353,7 +380,7 @@ export function ModelValidation() {
           <StabilityCard shown={shown} />
         </div>
         <Card title="Yöntem ve sınırlar">
-          <ul className="list-disc space-y-1.5 pl-5 text-[0.8125rem] leading-relaxed text-ink">
+          <ul className="list-disc space-y-1.5 pl-5 text-13 leading-relaxed text-ink">
             <li>
               Örneklem simülasyon verisidir: gizli finansal güç ve güncel iş sağlığından üretilen kategori ve bileşen puanları ile {VALIDATION_SAMPLE_INFO.outcomeMonths} aylık
               temerrüt sonucu tohumlu üreteçle oluşturulur.

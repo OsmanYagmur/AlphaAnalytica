@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { CHART_COLORS } from '../../components/charts'
+import { CHART_COLORS, ChartFigure, chartTooltipStyle } from '../../components/charts'
 import { ImpactSummaryCards, ImpactTable, firmName } from '../../components/model/impact'
 import { ModelShell } from '../../components/model/ModelShell'
 import { Card, GradeBadge, cx, inputClass } from '../../components/ui'
@@ -13,7 +13,7 @@ import { formatNumber, formatScore, formatTL } from '../../lib/format'
 import { useAppState } from '../../store/appStore'
 import { useImpact, useModelEditor } from '../../store/modelEditor'
 
-const tooltipStyle = { fontSize: 12, borderRadius: 4, border: '1px solid #DFE2DC' }
+const tooltipStyle = chartTooltipStyle
 
 type WaterfallBar = { name: string; offset: number; value: number; kind: 'total' | 'up' | 'down'; delta: number }
 
@@ -41,19 +41,23 @@ function Waterfall({ firmId }: { firmId: string }) {
   const lo = Math.max(0, Math.floor(Math.min(...lows) - 3))
   const hi = Math.min(100, Math.ceil(Math.max(...highs) + 3))
   // Tek renk ailesi: toplamlar lacivert, artış petrol, azalış soluk lacivert
-  const color = (k: string) => (k === 'total' ? CHART_COLORS.navy : k === 'up' ? CHART_COLORS.petrol : '#8FA1B8')
+  const color = (k: string) => (k === 'total' ? CHART_COLORS.navy : k === 'up' ? CHART_COLORS.petrol : CHART_COLORS.down)
 
   return (
     <div>
       {steps.length === 0 && <p className="mb-2 text-sm text-muted">Bu firma için skor değişimi yok.</p>}
-      <div className="h-72">
+      <ChartFigure
+        chartClassName="h-72"
+        summary={`Skor ${formatScore(w.before)} → ${formatScore(w.after)}. ${steps.length === 0 ? 'Değişim yok.' : `Katkılar: ${steps.map((st) => `${st.label} ${st.delta >= 0 ? '+' : '−'}${formatNumber(Math.abs(st.delta), 2)}`).join(', ')}.`}`}
+        table={{ caption: 'Skor değişiminin bileşenleri', head: ['Bileşen', 'Katkı (puan)'], rows: steps.map((st) => [st.label, formatNumber(st.delta, 2)]) }}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 8, bottom: 40, left: -8 }}>
             <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-            <XAxis dataKey="name" interval={0} angle={-30} textAnchor="end" tick={{ fontSize: 10, fill: CHART_COLORS.axis }} axisLine={{ stroke: '#DFE2DC' }} tickLine={false} />
+            <XAxis dataKey="name" interval={0} angle={-30} textAnchor="end" tick={{ fontSize: 10, fill: CHART_COLORS.axis }} axisLine={{ stroke: CHART_COLORS.line }} tickLine={false} />
             <YAxis domain={[lo, hi]} allowDataOverflow tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
             <Tooltip
-              cursor={{ fill: '#ECEEE8' }}
+              cursor={{ fill: CHART_COLORS.hover }}
               contentStyle={tooltipStyle}
               formatter={(_v, name, item) => {
                 if (name !== 'value') return [null, null]
@@ -69,7 +73,7 @@ function Waterfall({ firmId }: { firmId: string }) {
             </Bar>
           </BarChart>
         </ResponsiveContainer>
-      </div>
+      </ChartFigure>
     </div>
   )
 }
@@ -103,7 +107,11 @@ function Sensitivity({ firmId }: { firmId: string }) {
           {formatNumber(current * param.scale, 1)} {param.unit}
         </span>
       </div>
-      <div className="h-64">
+      <ChartFigure
+        chartClassName="h-64"
+        summary={`${param.label} ${formatNumber(param.min * param.scale, 1)}–${formatNumber(param.max * param.scale, 1)} ${param.unit} aralığında değişirken skor ${formatScore(Math.min(...scores))} ile ${formatScore(Math.max(...scores))} arasında kalıyor.`}
+        table={{ caption: 'Duyarlılık: parametre değerine göre skor ve not', head: [`${param.label} (${param.unit})`, 'Skor', 'Not'], rows: data.map((d) => [formatNumber(d.x, 1), formatScore(d.score), d.grade]) }}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 36, bottom: 0, left: -12 }}>
             <CartesianGrid stroke={CHART_COLORS.grid} />
@@ -112,7 +120,7 @@ function Sensitivity({ firmId }: { firmId: string }) {
             {thresholds
               .filter((t) => t.v > lo && t.v < hi)
               .map((t) => (
-                <ReferenceLine key={t.g} y={t.v} stroke="#C9CCD3" strokeDasharray="3 3" label={{ value: t.g, position: 'right', fontSize: 10, fill: '#8A929D' }} />
+                <ReferenceLine key={t.g} y={t.v} stroke={CHART_COLORS.reference} strokeDasharray="3 3" label={{ value: t.g, position: 'right', fontSize: 10, fill: CHART_COLORS.axis }} />
               ))}
             <ReferenceLine x={current * param.scale} stroke={CHART_COLORS.petrol} strokeDasharray="4 3" label={{ value: 'mevcut', position: 'top', fontSize: 10, fill: CHART_COLORS.petrol }} />
             <Tooltip
@@ -123,7 +131,7 @@ function Sensitivity({ firmId }: { firmId: string }) {
             <Line type="monotone" dataKey="score" stroke={CHART_COLORS.navy} strokeWidth={2} dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
-      </div>
+      </ChartFigure>
       <p className="mt-1 text-xs text-muted">Diğer tüm parametreler çalışma kopyasındaki değerlerinde tutulur; ağırlık gruplarında kalan pay diğer ağırlıklara orantılı dağıtılır.</p>
     </div>
   )
@@ -165,20 +173,20 @@ export function ModelImpact() {
         >
           <div className="mb-3 grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2 text-sm">
             <div className="rounded-md border border-line px-3 py-2">
-              <p className="text-[0.6875rem] text-muted">Skor</p>
+              <p className="text-xs text-muted">Skor</p>
               <p className="num font-semibold">
                 {formatScore(before.score)} → {formatScore(after.score)}
               </p>
             </div>
             <div className="rounded-md border border-line px-3 py-2">
-              <p className="text-[0.6875rem] text-muted">Not</p>
+              <p className="text-xs text-muted">Not</p>
               <p className="flex items-center gap-1">
                 <GradeBadge grade={before.grade} /> → <GradeBadge grade={after.grade} />
               </p>
             </div>
             <div className="rounded-md border border-line px-3 py-2">
-              <p className="text-[0.6875rem] text-muted">Limit</p>
-              <p className="num text-[0.8125rem] font-semibold">
+              <p className="text-xs text-muted">Limit</p>
+              <p className="num text-13 font-semibold">
                 {formatTL(before.limit.limit)} → {formatTL(after.limit.limit)}
               </p>
             </div>
@@ -187,7 +195,7 @@ export function ModelImpact() {
           <p className="mt-1 flex flex-wrap gap-4 text-xs text-muted">
             <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-navy" />Toplam skor</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-accent" />Skoru artıran</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#8FA1B8]" />Skoru azaltan</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-chart-down" />Skoru azaltan</span>
           </p>
         </Card>
         <Card title="Duyarlılık analizi" subtitle={`${firmName(focus)} · seçilen parametre min–max arasında kaydırılır`}>

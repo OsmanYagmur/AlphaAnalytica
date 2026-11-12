@@ -1,4 +1,5 @@
 import { formatScore } from '../lib/format'
+import { CHART_COLORS } from './charts'
 
 interface GaugeProps {
   score: number
@@ -20,8 +21,8 @@ export function Gauge({ score, label = 'Nihai Skor', size = 184 }: GaugeProps) {
 
   return (
     <svg width={size} height={size * 0.62} viewBox="0 0 200 124" role="img" aria-label={`${label}: ${formatScore(score)}`}>
-      <path d={track} fill="none" stroke="#DFE2DC" strokeWidth="12" strokeLinecap="butt" />
-      {value && <path d={value} fill="none" stroke="#12233D" strokeWidth="12" strokeLinecap="butt" />}
+      <path d={track} fill="none" stroke={CHART_COLORS.line} strokeWidth="12" strokeLinecap="butt" />
+      {value && <path d={value} fill="none" stroke={CHART_COLORS.navy} strokeWidth="12" strokeLinecap="butt" />}
       {[0, 25, 50, 75, 100].map((t) => {
         const a = Math.PI * (1 - t / 100)
         return (
@@ -31,21 +32,21 @@ export function Gauge({ score, label = 'Nihai Skor', size = 184 }: GaugeProps) {
             y1={cy - (r - 10) * Math.sin(a)}
             x2={cx + (r - 15) * Math.cos(a)}
             y2={cy - (r - 15) * Math.sin(a)}
-            stroke="#B9BDC6"
+            stroke={CHART_COLORS.reference}
             strokeWidth="1"
           />
         )
       })}
-      <text x={cx} y={cy - 14} textAnchor="middle" className="num" fontSize="30" fontWeight="600" fill="#12233D" fontFamily="IBM Plex Sans">
+      <text x={cx} y={cy - 14} textAnchor="middle" className="num" fontSize="30" fontWeight="600" fill={CHART_COLORS.navy} fontFamily="IBM Plex Sans">
         {formatScore(score)}
       </text>
-      <text x={cx} y={cy + 6} textAnchor="middle" fontSize="10" fill="#56606E" fontFamily="IBM Plex Sans">
+      <text x={cx} y={cy + 6} textAnchor="middle" fontSize="10" fill={CHART_COLORS.text} fontFamily="IBM Plex Sans">
         {label}
       </text>
-      <text x={cx - r} y={cy + 20} textAnchor="middle" fontSize="9" fill="#8A929D" fontFamily="IBM Plex Sans">
+      <text x={cx - r} y={cy + 20} textAnchor="middle" fontSize="9" fill={CHART_COLORS.axis} fontFamily="IBM Plex Sans">
         0
       </text>
-      <text x={cx + r} y={cy + 20} textAnchor="middle" fontSize="9" fill="#8A929D" fontFamily="IBM Plex Sans">
+      <text x={cx + r} y={cy + 20} textAnchor="middle" fontSize="9" fill={CHART_COLORS.axis} fontFamily="IBM Plex Sans">
         100
       </text>
     </svg>

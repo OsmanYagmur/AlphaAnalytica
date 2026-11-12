@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { DEFAULT_PERIOD_MONTHS, PeriodChange, PeriodNote, PeriodSelector, periodCaption, type PeriodMonths } from '../../components/IndicatorPeriod'
 import { IndicatorName } from '../../components/IndicatorName'
-import { SeasonalityChart, Sparkline } from '../../components/charts'
+import { MIN_LINE_POINTS, MiniValues, SeasonalityChart, Sparkline } from '../../components/charts'
 import { Badge, Card, ScoreBar, cx } from '../../components/ui'
 import { sectorIndicators } from '../../engine/alternativeScore'
 import type { FirmEvaluation } from '../../engine/evaluate'
@@ -103,8 +103,15 @@ export function AlternativeTab({
                   )}
                 </div>
                 <div className="mt-2">
-                  {stats.spark.values.length > 0 ? (
+                  {stats.spark.values.length >= MIN_LINE_POINTS ? (
                     <Sparkline values={stats.spark.values} months={stats.spark.months} />
+                  ) : stats.spark.values.length > 0 ? (
+                    // Az noktada çizgi eğilim göstermez: aylık değerler yazıyla (R27)
+                    <div className="flex h-11 items-center">
+                      <div className="w-full">
+                        <MiniValues values={stats.spark.values} months={stats.spark.months} unit={ind.seriesUnit} />
+                      </div>
+                    </div>
                   ) : (
                     <div className="h-11" />
                   )}

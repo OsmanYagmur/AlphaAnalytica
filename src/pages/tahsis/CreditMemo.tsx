@@ -23,10 +23,10 @@ function MemoSection({ no, title, note, children }: { no: number; title: string;
   return (
     <section className="break-inside-avoid pt-7 print:pt-4">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-navy pb-1.5">
-        <h3 className="text-[0.875rem] font-semibold text-navy">
+        <h3 className="text-sm font-semibold text-navy">
           {no}. {title}
         </h3>
-        {note && <div className="text-[0.6875rem] text-muted">{note}</div>}
+        {note && <div className="text-xs text-muted">{note}</div>}
       </div>
       {children}
     </section>
@@ -36,7 +36,7 @@ function MemoSection({ no, title, note, children }: { no: number; title: string;
 function MemoField({ label, value, className }: { label: string; value: ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <dt className="text-[0.6875rem] text-muted">{label}</dt>
+      <dt className="text-xs text-muted">{label}</dt>
       <dd className="num mt-0.5 text-ink">{value}</dd>
     </div>
   )
@@ -53,7 +53,7 @@ function ScoreRow({ label, score, config, sub }: { label: string; score: number;
         </div>
       </td>
       <td className="num w-12 py-1.5 pr-3 text-right print:py-1">{formatScore(score)}</td>
-      <td className={cx('w-12 py-1.5 text-right print:py-1 text-[0.6875rem] font-medium', STRENGTH_TONE[strength])}>{strength}</td>
+      <td className={cx('w-12 py-1.5 text-right print:py-1 text-xs font-medium', STRENGTH_TONE[strength])}>{strength}</td>
     </tr>
   )
 }
@@ -72,8 +72,8 @@ function BlankLines({ count }: { count: number }) {
 function SignatureBox({ title, name, date }: { title: string; name?: string; date?: string }) {
   return (
     <div className="flex flex-col border border-line p-3">
-      <p className="text-[0.6875rem] font-medium text-navy">{title}</p>
-      <dl className="mt-2 space-y-2 text-[0.75rem]">
+      <p className="text-xs font-medium text-navy">{title}</p>
+      <dl className="mt-2 space-y-2 text-xs">
         <div className="flex gap-2 border-b border-line pb-1">
           <dt className="w-14 shrink-0 text-muted">Ad soyad</dt>
           <dd className="text-ink">{name ?? ''}</dd>
@@ -83,7 +83,7 @@ function SignatureBox({ title, name, date }: { title: string; name?: string; dat
           <dd className="num text-ink">{date ?? ''}</dd>
         </div>
       </dl>
-      <p className="mt-2 text-[0.75rem] text-muted">İmza</p>
+      <p className="mt-2 text-xs text-muted">İmza</p>
       <div className="h-14 print:h-10" />
     </div>
   )
@@ -109,12 +109,12 @@ function Memo({ view }: { view: FirmView }) {
   const rows = compareTerms(systemTerms, final)
 
   return (
-    <article className="mx-auto w-full max-w-[210mm] border border-line bg-surface px-5 py-6 text-[0.8125rem] leading-relaxed text-ink sm:px-[12mm] sm:py-[11mm] print:max-w-none print:border-0 print:p-0">
+    <article className="mx-auto w-full max-w-[210mm] border border-line bg-surface px-5 py-6 text-13 leading-relaxed text-ink sm:px-[12mm] sm:py-[11mm] print:max-w-none print:border-0 print:p-0">
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b-2 border-navy pb-4">
         <Logo size="sm" tone="dark" />
         <div className="sm:text-right">
           <p className="text-lg font-semibold leading-tight text-navy">Kredi Teklif Özeti</p>
-          <p className="num mt-1 text-[0.75rem] text-muted">
+          <p className="num mt-1 text-xs text-muted">
             Belge no {docNo} · {formatDate(`${DEMO_DATE}T00:00:00`)}
           </p>
         </div>
@@ -124,7 +124,7 @@ function Memo({ view }: { view: FirmView }) {
         <h2 className="text-base font-semibold text-navy">{firm.name}</h2>
         <StatusBadge status={view.status} />
       </div>
-      <p className="mt-0.5 text-[0.75rem] text-muted">
+      <p className="mt-0.5 text-xs text-muted">
         Model {view.modelVersion} · veri dönemi {formatYearMonth(dataAsOf)} ·{' '}
         {decision ? 'karar anındaki veri ve model sürümüyle' : 'aktif modelle, güncel veriyle'}
       </p>
@@ -146,13 +146,13 @@ function Memo({ view }: { view: FirmView }) {
       <MemoSection no={2} title="Değerlendirme özeti">
         <dl className="grid grid-cols-2 items-end gap-x-6 gap-y-3 sm:grid-cols-4">
           <div>
-            <dt className="text-[0.6875rem] text-muted">Nihai skor</dt>
+            <dt className="text-xs text-muted">Nihai skor</dt>
             <dd className="num mt-0.5 text-2xl font-semibold leading-none text-navy">
-              {formatScore(ev.score)} <span className="text-[0.75rem] font-normal text-muted">/ 100</span>
+              {formatScore(ev.score)} <span className="text-xs font-normal text-muted">/ 100</span>
             </dd>
           </div>
           <div>
-            <dt className="text-[0.6875rem] text-muted">Harf notu</dt>
+            <dt className="text-xs text-muted">Harf notu</dt>
             <dd className="mt-1">
               <GradeBadge grade={ev.grade} />
             </dd>
@@ -161,7 +161,7 @@ function Memo({ view }: { view: FirmView }) {
           {k && <MemoField label="Findeks notu" value={formatNumber(k.findeks)} />}
         </dl>
         {ev.override.capped && (
-          <p className="mt-2 text-[0.75rem] leading-snug text-negative">
+          <p className="mt-2 text-xs leading-snug text-negative">
             Skor notu {ev.baseGrade}; erken uyarı nedeniyle not {ev.grade} ile sınırlandı.
           </p>
         )}
@@ -194,7 +194,7 @@ function Memo({ view }: { view: FirmView }) {
             ] as const
           ).map(([title, list, tone, empty]) => (
             <div key={title}>
-              <p className={cx('mb-1.5 text-[0.75rem] font-semibold', tone)}>{title}</p>
+              <p className={cx('mb-1.5 text-xs font-semibold', tone)}>{title}</p>
               {list.length === 0 ? (
                 <p className="text-muted">{empty}</p>
               ) : (
@@ -268,7 +268,7 @@ function Memo({ view }: { view: FirmView }) {
           <>
             <table className="w-full">
               <thead>
-                <tr className="border-b border-line text-left text-[0.6875rem] text-muted">
+                <tr className="border-b border-line text-left text-xs text-muted">
                   <th className="py-1.5 pr-3 font-medium">Kalem</th>
                   <th className="py-1.5 pr-3 text-right font-medium">Sistem önerisi</th>
                   {showFinal && <th className="py-1.5 text-right font-medium">Tahsis kararı</th>}
@@ -281,7 +281,7 @@ function Memo({ view }: { view: FirmView }) {
                   return [
                     newGroup && (
                       <tr key={`${r.group}-title`}>
-                        <td colSpan={showFinal ? 3 : 2} className="pb-1 pt-3 text-[0.6875rem] font-medium text-navy print:pt-2">
+                        <td colSpan={showFinal ? 3 : 2} className="pb-1 pt-3 text-xs font-medium text-navy print:pt-2">
                           {GROUP_TITLES[r.group as Exclude<TermsGroup, 'limit'>]}
                         </td>
                       </tr>
@@ -300,12 +300,12 @@ function Memo({ view }: { view: FirmView }) {
                 })}
               </tbody>
             </table>
-            {showFinal && rows.some((r) => r.changed) && <p className="mt-2 text-[0.6875rem] text-muted">Sistem önerisinden farklı şartlar mavi gösterilmiştir.</p>}
+            {showFinal && rows.some((r) => r.changed) && <p className="mt-2 text-xs text-muted">Sistem önerisinden farklı şartlar mavi gösterilmiştir.</p>}
           </>
         )}
         {final && final.covenants.length > 0 && (
           <div className="mt-4">
-            <p className="text-[0.75rem] font-medium text-navy">Özel şartlar (kovenant)</p>
+            <p className="text-xs font-medium text-navy">Özel şartlar (kovenant)</p>
             <ul className="mt-1 list-disc space-y-0.5 pl-5">
               {final.covenants.map((c) => (
                 <li key={c}>{c}</li>
@@ -329,7 +329,7 @@ function Memo({ view }: { view: FirmView }) {
             </dl>
             {decision.note && (
               <div className="mt-3">
-                <p className="text-[0.6875rem] text-muted">Tahsisçi notu</p>
+                <p className="text-xs text-muted">Tahsisçi notu</p>
                 <p className="mt-0.5">{decision.note}</p>
               </div>
             )}
@@ -337,14 +337,14 @@ function Memo({ view }: { view: FirmView }) {
         ) : (
           <>
             <p className="text-muted">Başvuru henüz karara bağlanmadı; belge sistem önerisini içerir.</p>
-            <p className="mt-3 text-[0.6875rem] text-muted">Tahsis görüşü</p>
+            <p className="mt-3 text-xs text-muted">Tahsis görüşü</p>
             <BlankLines count={3} />
           </>
         )}
         {audit.length > 0 && (
           <div className="mt-4">
-            <p className="text-[0.6875rem] text-muted">Süreç kaydı</p>
-            <ul className="mt-1 space-y-0.5 text-[0.75rem]">
+            <p className="text-xs text-muted">Süreç kaydı</p>
+            <ul className="mt-1 space-y-0.5 text-xs">
               {audit.map((a, i) => (
                 <li key={i} className="flex gap-3">
                   <span className="num w-28 shrink-0 text-muted">{formatDateTime(a.at)}</span>
@@ -364,11 +364,11 @@ function Memo({ view }: { view: FirmView }) {
           <SignatureBox title="Kontrol eden · Kredi Risk Yönetimi" />
           <SignatureBox title="Onaylayan · Kredi Komitesi" />
         </div>
-        <p className="mt-2 text-[0.6875rem] text-muted">AlphaAnalytica karar destek sistemi tarafından hazırlanmıştır; nihai kredi kararı yetkili birimlere aittir.</p>
+        <p className="mt-2 text-xs text-muted">AlphaAnalytica karar destek sistemi tarafından hazırlanmıştır; nihai kredi kararı yetkili birimlere aittir.</p>
       </MemoSection>
 
       {/* Baskıda bu bilgi her sayfanın alt kenarında yer alır (index.css @page) */}
-      <footer className="mt-8 flex flex-wrap justify-between gap-x-6 gap-y-1 border-t border-line pt-3 text-[0.6875rem] leading-relaxed text-muted print:hidden">
+      <footer className="mt-8 flex flex-wrap justify-between gap-x-6 gap-y-1 border-t border-line pt-3 text-xs leading-relaxed text-muted print:hidden">
         <span>Demo verisi: firma ve tüm tutarlar hayalidir.</span>
         <span className="num">
           {docNo} · Model {view.modelVersion}

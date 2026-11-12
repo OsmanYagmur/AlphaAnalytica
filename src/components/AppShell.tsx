@@ -22,12 +22,13 @@ import {
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { DEMO_DATE } from '../data'
+import { MAIN_ID, useFocusMainOnMount } from '../lib/a11y'
 import { formatDate } from '../lib/format'
 import { canNavigate, navigate, usePath } from '../lib/router'
 import { USERS, actions, useAppState } from '../store/appStore'
 import type { Role } from '../store/types'
 import { Logo } from './Logo'
-import { cx } from './ui'
+import { SkipToContent, cx } from './ui'
 
 interface NavItem {
   label: string
@@ -73,13 +74,13 @@ function PresentationToggle() {
       role="switch"
       aria-checked={on}
       onClick={() => actions.setPresentation(!on)}
-      className="flex w-full items-center justify-between rounded-md px-3 py-2 text-[0.8125rem] text-[#b7c2d3] hover:bg-sidebar-line"
+      className="flex w-full items-center justify-between rounded-md px-3 py-2 text-13 text-sidebar-text hover:bg-sidebar-line"
     >
       <span className="flex items-center gap-2">
         <Monitor size={15} />
         Sunum Modu
       </span>
-      <span className={cx('relative h-4 w-7 rounded transition-colors', on ? 'bg-accent' : 'bg-[#34465f]')}>
+      <span className={cx('relative h-4 w-7 rounded transition-colors', on ? 'bg-accent' : 'bg-sidebar-control')}>
         <span className={cx('absolute top-0.5 h-3 w-3 rounded-sm bg-white transition-all', on ? 'left-3.5' : 'left-0.5')} />
       </span>
     </button>
@@ -105,11 +106,11 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
         >
           <Logo />
         </button>
-        {!presentation && <p className="mt-2 text-[0.6875rem] text-[#7f8ba0]">Dinamik Bilançolar ile Risk Analizi</p>}
+        {!presentation && <p className="mt-2 text-xs text-sidebar-muted">Dinamik Bilançolar ile Risk Analizi</p>}
       </div>
 
       <nav className="flex-1 space-y-0.5 px-3 py-4">
-        {!presentation && <p className="px-3 pb-2 text-xs text-[#7f8ba0]">{user.title}</p>}
+        {!presentation && <p className="px-3 pb-2 text-xs text-sidebar-muted">{user.title}</p>}
         {items.map((item) => {
           const Icon = item.icon
           const active = isActive(item)
@@ -121,12 +122,13 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
                 navigate(item.path)
                 onNavigate?.()
               }}
+              aria-current={active ? 'page' : undefined}
               className={cx(
-                'flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm transition-colors',
-                active ? 'bg-[#1b2c46] text-white' : 'text-[#b7c2d3] hover:bg-sidebar-line hover:text-white',
+                'flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm transition-colors pointer-coarse:min-h-11',
+                active ? 'bg-sidebar-active text-white' : 'text-sidebar-text hover:bg-sidebar-line hover:text-white',
               )}
             >
-              <Icon size={16} className={active ? 'text-[#8FB0E3]' : ''} />
+              <Icon size={16} aria-hidden="true" className={active ? 'text-sidebar-accent' : ''} />
               {item.label}
             </button>
           )
@@ -137,7 +139,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
         {!presentation && (
           <div className="px-3 pb-2 pt-1">
             <p className="text-sm text-white">{user.name}</p>
-            <p className="text-[0.75rem] text-[#7f8ba0]">{user.title}</p>
+            <p className="text-xs text-sidebar-muted">{user.title}</p>
           </div>
         )}
         <PresentationToggle />
@@ -148,7 +150,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
             actions.logout()
             navigate('/demo')
           }}
-          className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-[0.8125rem] text-[#b7c2d3] hover:bg-sidebar-line"
+          className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-13 text-sidebar-text hover:bg-sidebar-line"
         >
           <LogOut size={15} />
           Rol değiştir
@@ -161,7 +163,7 @@ function Sidebar({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
 /** Tüm sayfaların sağ altında soluk etiket. İçeriğin üstüne binmemesi için sayfa akışında, en altta durur. */
 export function CornerLabels() {
   return (
-    <p className="select-none px-4 pb-3 pt-1 text-right text-[0.6875rem] text-faint sm:px-6 lg:px-8 print:hidden">AlphaAnalytica · TEKNOFEST 2026 Finansal Teknolojiler</p>
+    <p className="select-none px-4 pb-3 pt-1 text-right text-xs text-faint sm:px-6 lg:px-8 print:hidden">AlphaAnalytica · TEKNOFEST 2026 Finansal Teknolojiler</p>
   )
 }
 
@@ -169,7 +171,7 @@ export function DemoDataTag() {
   return (
     <span
       title={`Hayali firmalar · demo günü ${formatDate(`${DEMO_DATE}T00:00:00`)}`}
-      className="inline-flex items-center rounded border border-[#ecdcbc] bg-warning-soft px-1.5 py-0.5 text-[0.6875rem] font-medium text-warning"
+      className="inline-flex items-center rounded border border-warning-line bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning"
     >
       Demo Verisi
     </span>
@@ -186,8 +188,10 @@ interface AppShellProps {
 
 export function AppShell({ role, title, breadcrumb, actions: headerActions, children }: AppShellProps) {
   const [drawer, setDrawer] = useState(false)
+  useFocusMainOnMount()
   return (
     <div className="min-h-screen">
+      <SkipToContent />
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 lg:block print:hidden">
         <Sidebar role={role} />
       </aside>
@@ -218,7 +222,9 @@ export function AppShell({ role, title, breadcrumb, actions: headerActions, chil
             </div>
           </div>
         </header>
-        <main className="flex-1 px-4 pb-10 pt-5 sm:px-6 lg:px-8 print:p-0">{children}</main>
+        <main id={MAIN_ID} tabIndex={-1} className="flex-1 px-4 pb-10 pt-5 focus:outline-none sm:px-6 lg:px-8 print:p-0">
+          {children}
+        </main>
         <CornerLabels />
       </div>
     </div>

@@ -110,7 +110,7 @@ export function EditorToolbar({ impactToggle = true }: { impactToggle?: boolean 
       {impactToggle && (
         <Button size="sm" variant={panelOpen ? 'primary' : 'secondary'} icon={<Activity size={14} />} onClick={() => setImpactPanelOpen(!panelOpen)} aria-pressed={panelOpen}>
           Etki
-          {gradeChanges > 0 && <span className="num rounded bg-warning px-1 text-[0.625rem] text-white">{gradeChanges}</span>}
+          {gradeChanges > 0 && <span className="num rounded bg-warning px-1 text-xs text-white">{gradeChanges}</span>}
         </Button>
       )}
       {saveOpen && <SaveVersionModal open onClose={() => setSaveOpen(false)} />}
@@ -123,7 +123,7 @@ export function EditorToolbar({ impactToggle = true }: { impactToggle?: boolean 
 // ---------------------------------------------------------------------------
 
 export function Formula({ children }: { children: ReactNode }) {
-  return <div className="break-words rounded-md border border-line bg-subtle px-3 py-2 font-mono text-[0.8125rem] leading-relaxed text-navy">{children}</div>
+  return <div className="break-words rounded-md border border-line bg-subtle px-3 py-2 font-mono text-13 leading-relaxed text-navy">{children}</div>
 }
 
 export function InlineError({ message }: { message: string | null }) {
@@ -202,7 +202,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={cx('relative h-5 w-9 shrink-0 rounded transition-colors', checked ? 'bg-accent' : 'bg-[#c9ccd3]')}
+      className={cx('relative h-5 w-9 shrink-0 rounded transition-colors', checked ? 'bg-accent' : 'bg-line-strong')}
     >
       <span className={cx('absolute top-0.5 h-4 w-4 rounded-sm bg-white shadow-sm transition-all', checked ? 'left-[1.125rem]' : 'left-0.5')} />
     </button>
@@ -490,8 +490,8 @@ export function SeasonIndexEditor({ path, title, description }: { path: string; 
         role="img"
         aria-label="Sezon endeksi"
       >
-        <line x1={pad} x2={W - pad} y1={toY(1)} y2={toY(1)} stroke="#B9BDC6" strokeDasharray="4 3" />
-        <text x={W - pad + 2} y={toY(1) + 3} fontSize="9" fill="#8A929D" fontFamily="IBM Plex Sans">
+        <line x1={pad} x2={W - pad} y1={toY(1)} y2={toY(1)} stroke={CHART_COLORS.reference} strokeDasharray="4 3" />
+        <text x={W - pad + 2} y={toY(1) + 3} fontSize="9" fill={CHART_COLORS.axis} fontFamily="IBM Plex Sans">
           1,0
         </text>
         {values.map((v, i) => {
@@ -501,8 +501,8 @@ export function SeasonIndexEditor({ path, title, description }: { path: string; 
             <g key={i} onPointerDown={(ev) => onPointerDown(i, ev)} className="cursor-ns-resize">
               <rect x={pad + i * bw} y={pad} width={bw} height={H - pad * 2} fill="transparent" />
               <rect x={x} y={toY(v)} width={bw - 8} height={H - pad - toY(v)} fill={edited ? CHART_COLORS.petrol : CHART_COLORS.navy} rx="1" />
-              <rect x={x} y={toY(v) - 3} width={bw - 8} height={4} fill={edited ? '#1a3c6e' : '#8FB0E3'} rx="1" />
-              <text x={x + (bw - 8) / 2} y={H - 8} textAnchor="middle" fontSize="10" fill="#56606E" fontFamily="IBM Plex Sans">
+              <rect x={x} y={toY(v) - 3} width={bw - 8} height={4} fill={edited ? CHART_COLORS.petrol : CHART_COLORS.petrolLight} rx="1" />
+              <text x={x + (bw - 8) / 2} y={H - 8} textAnchor="middle" fontSize="10" fill={CHART_COLORS.text} fontFamily="IBM Plex Sans">
                 {MONTH_SHORT[i]}
               </text>
             </g>
@@ -512,7 +512,7 @@ export function SeasonIndexEditor({ path, title, description }: { path: string; 
       <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
         {values.map((v, i) => (
           <label key={i} className="block">
-            <span className="text-[0.6875rem] text-muted">{MONTH_SHORT[i]}</span>
+            <span className="text-xs text-muted">{MONTH_SHORT[i]}</span>
             <NumberInput
               value={Math.round(v * 1000) / 1000}
               onChange={(nv) => {

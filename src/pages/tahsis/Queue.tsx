@@ -1,20 +1,36 @@
 import { AlertTriangle, ChevronRight, Search } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AppShell } from '../../components/AppShell'
-import { Badge, Card, GradeBadge, ModelVersionTag, StatusBadge, cx, inputClass } from '../../components/ui'
+import { Badge, Card, GradeBadge, ModelVersionTag, SortTh, StatusBadge, cx, inputClass } from '../../components/ui'
 import { CREDIT_GRADES, SECTOR_IDS, type CreditGrade, type SectorId } from '../../engine/modelConfig'
 import { daysSince, formatDate, formatTL } from '../../lib/format'
+import { gradeRank } from '../../engine/rating'
 import { navigate } from '../../lib/router'
+import { createListMemory, nextSort, sortRows, type SortState, type SortValue } from '../../lib/sort'
 import { useActiveConfig, useActiveVersion, useFirmViews, type FirmView } from '../../store/evaluations'
 import { SEGMENT_FILTER_LABELS, matchesSegment, type SegmentFilter } from '../../store/portfolio'
 
 type StatusFilter = 'pending' | 'decided' | 'all'
+
+const STATUS_ORDER: Record<FirmView['status'], number> = { pending: 0, approved: 1, revisedApproved: 2, rejected: 3 }
 
 const STATUS_FILTERS: { value: StatusFilter; label: string }[] = [
   { value: 'pending', label: 'Tahsis Bekliyor' },
   { value: 'decided', label: 'Karara Bağlanan' },
   { value: 'all', label: 'Tümü' },
 ]
+
+type SortKey = 'firm' | 'sector' | 'requested' | 'grade' | 'limit' | 'waiting' | 'status'
+
+/** Firmaya girip dönünce filtreler, sıralama ve kaydırma konumu korunur. */
+const memory = createListMemory({
+  status: 'pending' as StatusFilter,
+  sector: '' as SectorId | '',
+  grade: '' as CreditGrade | '',
+  segment: 'all' as SegmentFilter,
+  query: '',
+  sort: null as SortState<SortKey> | null,
+})
 
 function normalize(text: string): string {
   return text.toLocaleLowerCase('tr-TR')
@@ -36,11 +52,23 @@ export function Queue() {
   const views = useFirmViews()
   const config = useActiveConfig()
   const version = useActiveVersion()
-  const [status, setStatus] = useState<StatusFilter>('pending')
-  const [sector, setSector] = useState<SectorId | ''>('')
-  const [grade, setGrade] = useState<CreditGrade | ''>('')
-  const [segment, setSegment] = useState<SegmentFilter>('all')
-  const [query, setQuery] = useState('')
+  const [status, setStatus] = useState<StatusFilter>(memory.get().status)
+  const [sector, setSector] = useState<SectorId | ''>(memory.get().sector)
+  const [grade, setGrade] = useState<CreditGrade | ''>(memory.get().grade)
+  const [segment, setSegment] = useState<SegmentFilter>(memory.get().segment)
+  const [query, setQuery] = useState(memory.get().query)
+  const [sort, setSort] = useState<SortState<SortKey> | null>(memory.get().sort)
+  useEffect(() => memory.set({ status, sector, grade, segment, query, sort }), [status, sector, grade, segment, query, sort])
+  // Firmadan dönüşte liste kaldığı yerde açılır
+  useEffect(() => {
+    const y = memory.takeScroll()
+    if (y !== null) window.scrollTo(0, y)
+  }, [])
+  const open = (firmId: string) => {
+    memory.rememberScroll()
+    navigate(`/tahsis/firma/${firmId}`)
+  }
+  const onSort = (key: SortKey) => setSort((cur) => nextSort(cur, key, key === 'requested' || key === 'limit' || key === 'waiting' ? 'desc' : 'asc'))
 
   const counts = {
     pending: views.filter((v) => v.status === 'pending').length,
@@ -50,7 +78,16 @@ export function Queue() {
 
   const rows = useMemo(() => {
     const q = normalize(query.trim())
-    return views
+    const accessors: Record<SortKey, (v: FirmView) => SortValue> = {
+      firm: (v) => v.firm.name,
+      sector: (v) => v.config.sectors[v.firm.sectorId].label,
+      requested: (v) => v.firm.requestedAmount,
+      grade: (v) => gradeRank(v.evaluation.grade),
+      limit: (v) => v.evaluation.limit.limit,
+      waiting: (v) => (v.decision ? null : daysSince(v.firm.applicationDate)),
+      status: (v) => STATUS_ORDER[v.status],
+    }
+    const base = views
       .filter((v) => (status === 'all' ? true : status === 'pending' ? v.status === 'pending' : v.status !== 'pending'))
       .filter((v) => !sector || v.firm.sectorId === sector)
       .filter((v) => !grade || v.evaluation.grade === grade)
@@ -62,7 +99,8 @@ export function Queue() {
         if (a.status === 'pending') return a.firm.applicationDate.localeCompare(b.firm.applicationDate)
         return (b.decision?.decidedAt ?? '').localeCompare(a.decision?.decidedAt ?? '')
       })
-  }, [views, status, sector, grade, segment, query])
+    return sortRows(base, sort, accessors)
+  }, [views, status, sector, grade, segment, query, sort])
 
   const pendingTotal = views.filter((v) => v.status === 'pending').reduce((acc, v) => acc + v.firm.requestedAmount, 0)
 
@@ -92,7 +130,7 @@ export function Queue() {
                 type="button"
                 onClick={() => setStatus(f.value)}
                 className={cx(
-                  'whitespace-nowrap rounded px-3 py-1.5 text-[0.8125rem] transition-colors',
+                  'whitespace-nowrap rounded px-3 py-1.5 text-13 transition-colors',
                   status === f.value ? 'bg-surface font-medium text-navy shadow-card' : 'text-muted hover:text-ink',
                 )}
               >
@@ -142,14 +180,16 @@ export function Queue() {
           <table className="w-full min-w-[960px] text-sm">
             <thead>
               <tr className="border-b border-line bg-subtle/60 text-left">
-                <th className="label-caps px-5 py-2.5 font-semibold">Firma</th>
-                <th className="label-caps px-3 py-2.5 font-semibold">Sektör</th>
-                <th className="label-caps px-3 py-2.5 text-right font-semibold">Talep Tutarı</th>
-                <th className="label-caps px-3 py-2.5 text-center font-semibold">Sistem Notu</th>
-                <th className="label-caps px-3 py-2.5 text-right font-semibold">Önerilen Limit</th>
-                <th className="label-caps px-3 py-2.5 font-semibold">Bekleme Süresi</th>
-                <th className="label-caps px-3 py-2.5 font-semibold">Durum</th>
-                <th className="w-8" />
+                <SortTh label="Firma" sortKey="firm" sort={sort} onSort={onSort} className="px-5 py-2.5" />
+                <SortTh label="Sektör" sortKey="sector" sort={sort} onSort={onSort} className="px-3 py-2.5" />
+                <SortTh label="Talep Tutarı" sortKey="requested" sort={sort} onSort={onSort} align="right" className="px-3 py-2.5" />
+                <SortTh label="Sistem Notu" sortKey="grade" sort={sort} onSort={onSort} align="center" className="px-3 py-2.5" />
+                <SortTh label="Önerilen Limit" sortKey="limit" sort={sort} onSort={onSort} align="right" className="px-3 py-2.5" />
+                <SortTh label="Bekleme Süresi" sortKey="waiting" sort={sort} onSort={onSort} className="px-3 py-2.5" />
+                <SortTh label="Durum" sortKey="status" sort={sort} onSort={onSort} className="px-3 py-2.5" />
+                <th className="w-8">
+                  <span className="sr-only">Aç</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -159,12 +199,22 @@ export function Queue() {
                 return (
                   <tr
                     key={v.firm.id}
-                    onClick={() => navigate(`/tahsis/firma/${v.firm.id}`)}
+                    onClick={() => open(v.firm.id)}
                     className="cursor-pointer border-b border-line last:border-b-0 hover:bg-subtle/60"
                   >
                     <td className="px-5 py-3">
                       <div className="flex flex-wrap items-center gap-1.5 font-medium text-ink">
-                        {v.firm.name}
+                        {/* Klavyeyle açılabilsin: satırın tıklanması fare kolaylığıdır */}
+                        <button
+                          type="button"
+                          className="rounded-sm text-left font-medium hover:underline"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            open(v.firm.id)
+                          }}
+                        >
+                          {v.firm.name}
+                        </button>
                         {v.firm.segment === 'holding' && <Badge tone="navy">Holding</Badge>}
                       </div>
                       <div className="num text-xs text-muted">
@@ -178,7 +228,8 @@ export function Queue() {
                         <GradeBadge grade={v.evaluation.grade} />
                         {(critical || watch) && (
                           <span title={critical ? 'Kritik erken uyarı' : 'İzleme sinyali'}>
-                            <AlertTriangle size={14} className={critical ? 'text-negative' : 'text-warning'} />
+                            <AlertTriangle size={14} aria-hidden="true" className={critical ? 'text-negative' : 'text-warning-mark'} />
+                            <span className="sr-only">{critical ? 'Kritik erken uyarı' : 'İzleme sinyali'}</span>
                           </span>
                         )}
                       </div>
@@ -193,7 +244,7 @@ export function Queue() {
                       <StatusBadge status={v.status} />
                     </td>
                     <td className="pr-4 text-faint">
-                      <ChevronRight size={16} />
+                      <ChevronRight size={16} aria-hidden="true" />
                     </td>
                   </tr>
                 )

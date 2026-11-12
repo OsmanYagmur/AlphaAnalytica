@@ -105,7 +105,7 @@ export function ModelKkb() {
 
   return (
     <ModelShell title="KKB Parametreleri">
-      <div className="mb-4 rounded-md border border-line bg-surface px-4 py-2.5 text-[0.8125rem] text-muted">
+      <div className="mb-4 rounded-md border border-line bg-surface px-4 py-2.5 text-13 text-muted">
         KKB risk raporu simülasyon verisidir (gerçek entegrasyon yok). Aşağıdaki parametreler erken uyarı sinyallerini, limitteki diğer banka düşümünü, K3’teki mevcut kredi
         ödemelerini ve Findeks’in skordaki yerini belirler. Değişikliklerin etkisi sağdaki Etki Önizleme panelinde görülür.
       </div>
@@ -142,7 +142,7 @@ export function ModelKkb() {
                           <div className="flex flex-wrap gap-2">
                             {sig.fields.map((f) => (
                               <div key={f.field} className="w-36">
-                                <p className="mb-0.5 text-[0.6875rem] text-muted">{f.label}</p>
+                                <p className="mb-0.5 text-xs text-muted">{f.label}</p>
                                 <Cell path={`${p}.${f.field}`} step={f.step} scale={f.scale} suffix={f.suffix} min={f.min} max={f.max} />
                               </div>
                             ))}
@@ -161,7 +161,7 @@ export function ModelKkb() {
         </Card>
 
         <Card title="Limit: diğer bankalardaki riskler" subtitle="İşletme sermayesi ihtiyacının diğer bankalarca finanse edilen kısmı">
-          <div className="space-y-2 text-[0.8125rem]">
+          <div className="space-y-2 text-13">
             <Formula>
               K1 = Net Satış × max(NDS; {formatNumber(w.limit.k1.minDays, 0)}) / {w.daysInYear} × {formatNumber(w.limit.k1.multiplier, 2)}
               {k.limit.deductOtherBanks ? ` − Diğer bankalardaki işletme sermayesi nakdi riski × ${formatPercent(k.limit.deductionRate, 0)}` : ''}
@@ -175,7 +175,7 @@ export function ModelKkb() {
         </Card>
 
         <Card title="K3: mevcut yıllık kredi ödemeleri" subtitle="Borç servis kapasitesinde düşülen yıllık anapara ödemeleri">
-          <div className="space-y-2 text-[0.8125rem]">
+          <div className="space-y-2 text-13">
             <Formula>
               K3 = max(0; FAVÖK × {formatNumber(w.limit.k3.ebitdaRatio, 2)} − Mevcut Yıllık Kredi Ödemeleri) × {formatNumber(w.limit.k3.multiplier, 2)}
             </Formula>

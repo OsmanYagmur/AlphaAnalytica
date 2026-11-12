@@ -46,7 +46,7 @@ export function Toaster() {
             <Icon size={18} className="mt-0.5 shrink-0" />
             <div className="min-w-0">
               <p className="text-sm font-medium text-ink">{t.title}</p>
-              {t.message && <p className="mt-0.5 text-[0.8125rem] text-muted">{t.message}</p>}
+              {t.message && <p className="mt-0.5 text-13 text-muted">{t.message}</p>}
             </div>
           </div>
         )

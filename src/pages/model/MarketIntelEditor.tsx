@@ -90,7 +90,7 @@ export function ModelMarketIntel() {
 
   return (
     <ModelShell title="Piyasa İstihbaratı" impactPanel={false}>
-      <div className="mb-4 flex items-start gap-2 rounded-md border border-[#cbd8ec] bg-accent-soft px-4 py-2.5 text-[0.8125rem] text-ink">
+      <div className="mb-4 flex items-start gap-2 rounded-md border border-accent-line bg-accent-soft px-4 py-2.5 text-13 text-ink">
         <Info size={15} className="mt-0.5 shrink-0 text-accent" />
         <span>
           Piyasa istihbaratı bilgi amaçlıdır: kredi skorunu, notu ve limiti etkilemez ve model sürümlerine dahil değildir. Değişiklikler kaydedildiği anda Tahsis ve Portföy
@@ -107,14 +107,14 @@ export function ModelMarketIntel() {
               type="button"
               onClick={() => setSector(id)}
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-[0.8125rem] transition-colors',
+                'inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-13 transition-colors',
                 sector === id ? 'border-navy bg-navy text-white' : 'border-line bg-surface text-ink hover:border-navy',
               )}
             >
               {config.sectors[id].label}
               <span className={cx('num text-xs', sector === id ? 'text-white/70' : 'text-muted')}>
                 {marketIntel[id].items.length}
-                {neg > 0 && <span className={sector === id ? 'text-[#f3b1aa]' : 'text-negative'}> · {neg}−</span>}
+                {neg > 0 && <span className={sector === id ? 'text-negative-on-dark' : 'text-negative'}> · {neg}−</span>}
               </span>
             </button>
           )

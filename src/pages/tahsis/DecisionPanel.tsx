@@ -280,7 +280,7 @@ function ReviseModal({ view, open, onClose }: { view: FirmView; open: boolean; o
         </div>
       </div>
       {needsJustification && (
-        <p className="mb-4 rounded-md border border-[#eccac6] bg-negative-soft px-3 py-2 text-[0.8125rem] text-negative">
+        <p className="mb-4 rounded-md border border-negative-line bg-negative-soft px-3 py-2 text-13 text-negative">
           Sistem önerisinden sapma yüksek; bu kararın gerekçesi zorunludur.
         </p>
       )}

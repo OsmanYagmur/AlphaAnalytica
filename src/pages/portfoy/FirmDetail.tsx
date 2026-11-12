@@ -2,7 +2,7 @@ import { AlertOctagon, ArrowLeft, Eye, Info } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { AppShell } from '../../components/AppShell'
-import { CHART_COLORS, Sparkline } from '../../components/charts'
+import { CHART_COLORS, ChartFigure, MIN_LINE_POINTS, Sparkline, chartAxisLine, chartAxisTick, chartTooltipStyle } from '../../components/charts'
 import { DEFAULT_PERIOD_MONTHS, PeriodChange, PeriodNote, PeriodSelector, periodCaption, type PeriodMonths } from '../../components/IndicatorPeriod'
 import { Gauge } from '../../components/Gauge'
 import { IndicatorName } from '../../components/IndicatorName'
@@ -29,22 +29,29 @@ function ScoreTrendChart({ view }: { view: FirmView }) {
   const scores = data.map((d) => d.score)
   const lo = Math.max(0, Math.floor((Math.min(...scores) - 6) / 5) * 5)
   const hi = Math.min(100, Math.ceil((Math.max(...scores) + 6) / 5) * 5)
+  const first = data[0]
+  const last = data[data.length - 1]
   return (
-    <div className="h-56">
+    <ChartFigure
+      chartClassName="h-56"
+      showSummary
+      summary={`${formatYearMonth(first.month)} – ${formatYearMonth(last.month)}: skor ${formatScore(first.score)} → ${formatScore(last.score)}, not ${first.grade}${first.grade === last.grade ? ' (değişmedi)' : ` → ${last.grade}`}.`}
+      table={{ caption: 'Aylık skor ve not', head: ['Ay', 'Skor', 'Not'], rows: data.map((d) => [formatYearMonth(d.month), formatScore(d.score), d.grade]) }}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
           <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-          <XAxis dataKey="month" tickFormatter={(m) => formatYearMonth(String(m))} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={{ stroke: '#DFE2DC' }} tickLine={false} />
-          <YAxis domain={[lo, hi]} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
+          <XAxis dataKey="month" tickFormatter={(m) => formatYearMonth(String(m))} tick={chartAxisTick} axisLine={chartAxisLine} tickLine={false} />
+          <YAxis domain={[lo, hi]} tick={chartAxisTick} axisLine={false} tickLine={false} />
           <Tooltip
-            contentStyle={{ fontSize: 12, borderRadius: 4, border: '1px solid #DFE2DC' }}
+            contentStyle={chartTooltipStyle}
             labelFormatter={(m) => formatYearMonth(String(m))}
             formatter={(v, _n, item) => [`${formatScore(Number(v))} · ${(item.payload as { grade: string }).grade}`, 'Skor · Not']}
           />
           <Line type="monotone" dataKey="score" stroke={CHART_COLORS.navy} strokeWidth={2} dot={{ r: 3, fill: CHART_COLORS.navy }} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
-    </div>
+    </ChartFigure>
   )
 }
 
@@ -209,7 +216,7 @@ function Monitoring({ view }: { view: FirmView }) {
           ))}
           {ev.earlyWarnings.watch.map((s) => (
             <li key={s.id} className="flex items-start gap-2 text-sm text-ink">
-              <Eye size={15} className="mt-0.5 shrink-0 text-warning" />
+              <Eye size={15} className="mt-0.5 shrink-0 text-warning-mark" />
               <span>
                 {s.source === 'kkb' && 'KKB · '}
                 {s.label}
@@ -242,7 +249,7 @@ function Monitoring({ view }: { view: FirmView }) {
                 <PeriodChange stats={stats} />
                 {stats.basis === 'season' && <span className="text-xs text-muted">sezon</span>}
               </div>
-              {stats.spark.values.length > 0 && <Sparkline values={stats.spark.values} months={stats.spark.months} height={28} />}
+              {stats.spark.values.length >= MIN_LINE_POINTS && <Sparkline values={stats.spark.values} months={stats.spark.months} height={28} />}
             </div>
           </li>
         ))}
@@ -283,7 +290,7 @@ export function PortfolioFirmDetail({ firmId }: { firmId: string }) {
     >
       <div className="space-y-4">
         {oldModel && (
-          <div className="flex items-start gap-2 rounded-md border border-[#cbd8ec] bg-accent-soft px-4 py-2.5 text-[0.8125rem] text-ink">
+          <div className="flex items-start gap-2 rounded-md border border-accent-line bg-accent-soft px-4 py-2.5 text-13 text-ink">
             <Info size={15} className="mt-0.5 shrink-0 text-accent" />
             <span>
               Karar {d.modelVersion} modeliyle verildi, güncel model önerisi: <span className="num font-medium">{ev.limit.limit > 0 ? formatTL(ev.limit.limit) : 'limit yok'}</span> (not{' '}

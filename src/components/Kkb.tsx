@@ -6,12 +6,12 @@ import { KKB_CREDIT_TYPE_LABELS, type ModelConfig } from '../engine/modelConfig'
 import { formatNumber, formatPercent, formatSignedPercent, formatTL, formatTLShort, formatYearMonth } from '../lib/format'
 import { navigate } from '../lib/router'
 import type { FirmView } from '../store/evaluations'
-import { CHART_COLORS } from './charts'
+import { CHART_COLORS, ChartFigure, LINE_STYLES, chartTooltipStyle } from './charts'
 import { Badge, Card, cx } from './ui'
 
 export const FOLLOW_UP_LABELS: Record<KkbFollowUp, string> = { none: 'Yok', legal: 'Yasal takipte' }
 
-const tooltipStyle = { border: '1px solid #DFE2DC', borderRadius: 4, fontSize: 12, fontFamily: 'IBM Plex Sans' }
+const tooltipStyle = chartTooltipStyle
 
 /** "KKB entegrasyonu – simülasyon verisi" etiketi. */
 export function KkbSimLabel({ className }: { className?: string }) {
@@ -52,48 +52,67 @@ function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?
     <div className="rounded-md border border-line bg-surface px-3 py-2.5">
       <p className="text-xs text-muted">{label}</p>
       <p className={cx('num mt-0.5 text-base font-semibold', tone === 'negative' ? 'text-negative' : tone === 'warning' ? 'text-warning' : 'text-navy')}>{value}</p>
-      {hint && <p className="mt-0.5 text-[0.6875rem] text-muted">{hint}</p>}
+      {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
     </div>
   )
 }
 
 function RiskTrendChart({ k }: { k: KkbSnapshot }) {
   const data = k.riskSeries.months.map((m, i) => ({ m, cash: k.riskSeries.cash[i], nonCash: k.riskSeries.nonCash[i] }))
+  const total = (d: (typeof data)[number]) => d.cash + d.nonCash
   return (
-    <div className="h-56 w-full">
+    <ChartFigure
+      chartClassName="h-56 w-full"
+      summary={
+        data.length === 0
+          ? 'Risk verisi yok.'
+          : `Diğer bankalardaki toplam risk ${formatYearMonth(data[0].m)} ayında ${formatTLShort(total(data[0]))}, ${formatYearMonth(data[data.length - 1].m)} ayında ${formatTLShort(total(data[data.length - 1]))}.`
+      }
+      table={{ caption: 'Aylık nakdi ve gayrinakdi risk', head: ['Ay', 'Nakdi risk', 'Gayrinakdi risk'], rows: data.map((d) => [formatYearMonth(d.m), formatTL(d.cash), formatTL(d.nonCash)]) }}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: 8 }}>
           <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-          <XAxis dataKey="m" tickFormatter={(m) => formatYearMonth(String(m))} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={{ stroke: '#DFE2DC' }} tickLine={false} minTickGap={16} />
+          <XAxis dataKey="m" tickFormatter={(m) => formatYearMonth(String(m))} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={{ stroke: CHART_COLORS.line }} tickLine={false} minTickGap={16} />
           <YAxis tickFormatter={(v) => formatTLShort(Number(v)).replace(' ₺', '')} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} width={64} />
           <Tooltip contentStyle={tooltipStyle} labelFormatter={(m) => formatYearMonth(String(m))} formatter={(v, name) => [formatTL(Number(v)), name === 'cash' ? 'Nakdi risk' : 'Gayrinakdi risk']} />
           <Legend iconType="square" wrapperStyle={{ fontSize: 12 }} formatter={(name) => (name === 'cash' ? 'Nakdi risk' : 'Gayrinakdi risk')} />
           <Area type="monotone" dataKey="cash" stackId="r" stroke={CHART_COLORS.navy} fill={CHART_COLORS.navy} fillOpacity={0.18} strokeWidth={1.5} isAnimationActive={false} />
-          <Area type="monotone" dataKey="nonCash" stackId="r" stroke={CHART_COLORS.petrol} fill={CHART_COLORS.petrol} fillOpacity={0.15} strokeWidth={1.5} isAnimationActive={false} />
+          <Area type="monotone" dataKey="nonCash" stackId="r" stroke={CHART_COLORS.petrol} fill={CHART_COLORS.petrol} fillOpacity={0.15} strokeWidth={1.5} strokeDasharray={LINE_STYLES[1]} isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>
-    </div>
+    </ChartFigure>
   )
 }
 
 function DelayChart({ k }: { k: KkbSnapshot }) {
   const data = k.riskSeries.months.map((m, i) => ({ m, days: k.delaySeries[i] }))
+  const delayed = data.filter((d) => d.days > 0)
+  const worst = delayed.reduce((top, d) => (d.days > top.days ? d : top), delayed[0])
   return (
-    <div className="h-56 w-full">
+    <ChartFigure
+      chartClassName="h-56 w-full"
+      summary={
+        delayed.length === 0
+          ? `Son ${data.length} ayda diğer bankalarda gecikme yok.`
+          : `Son ${data.length} ayın ${delayed.length} ayında gecikme var; en yüksek gecikme ${worst.days} gün (${formatYearMonth(worst.m)}).`
+      }
+      table={{ caption: 'Aylık en yüksek gecikme günü', head: ['Ay', 'Gün'], rows: data.map((d) => [formatYearMonth(d.m), d.days]) }}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 12, bottom: 0, left: -12 }}>
           <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-          <XAxis dataKey="m" tickFormatter={(m) => formatYearMonth(String(m))} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={{ stroke: '#DFE2DC' }} tickLine={false} minTickGap={16} />
+          <XAxis dataKey="m" tickFormatter={(m) => formatYearMonth(String(m))} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={{ stroke: CHART_COLORS.line }} tickLine={false} minTickGap={16} />
           <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} width={44} />
-          <Tooltip cursor={{ fill: '#ECEEE8' }} contentStyle={tooltipStyle} labelFormatter={(m) => formatYearMonth(String(m))} formatter={(v) => [`${v} gün`, 'En yüksek gecikme']} />
+          <Tooltip cursor={{ fill: CHART_COLORS.hover }} contentStyle={tooltipStyle} labelFormatter={(m) => formatYearMonth(String(m))} formatter={(v) => [`${v} gün`, 'En yüksek gecikme']} />
           <Bar dataKey="days" radius={[2, 2, 0, 0]} maxBarSize={18} isAnimationActive={false}>
             {data.map((d) => (
-              <Cell key={d.m} fill={d.days === 0 ? '#DFE2DC' : d.days >= 90 ? '#B42318' : '#B7791F'} />
+              <Cell key={d.m} fill={d.days === 0 ? CHART_COLORS.line : d.days >= 90 ? CHART_COLORS.negative : CHART_COLORS.warning} />
             ))}
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-    </div>
+    </ChartFigure>
   )
 }
 
@@ -198,7 +217,7 @@ export function KkbTab({ evaluation, config }: { evaluation: FirmEvaluation; con
         </Card>
       </div>
 
-      <div className="flex items-start gap-2 rounded-md border border-line bg-surface px-4 py-3 text-[0.8125rem] text-ink">
+      <div className="flex items-start gap-2 rounded-md border border-line bg-surface px-4 py-3 text-13 text-ink">
         <Info size={15} className="mt-0.5 shrink-0 text-accent" />
         <div className="space-y-1">
           <p>

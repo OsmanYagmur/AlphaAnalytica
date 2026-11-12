@@ -43,13 +43,13 @@ export function ModelSectors() {
               type="button"
               onClick={() => setSector(id)}
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-[0.8125rem] transition-colors',
+                'inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-13 transition-colors',
                 sector === id ? 'border-navy bg-navy text-white' : 'border-line bg-surface text-ink hover:border-navy',
                 edited && sector !== id && 'bg-edited',
               )}
             >
               {e.working.sectors[id].label}
-              {errors > 0 && <AlertCircle size={13} className={sector === id ? 'text-[#f3b1aa]' : 'text-negative'} />}
+              {errors > 0 && <AlertCircle size={13} className={sector === id ? 'text-negative-on-dark' : 'text-negative'} />}
             </button>
           )
         })}

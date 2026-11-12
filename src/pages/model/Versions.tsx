@@ -107,7 +107,7 @@ function ImportModal({ result, onClose }: { result: ImportResult; onClose: () =>
       ) : (
         <>
           <p className="mb-2 text-sm font-medium text-negative">Şema doğrulaması başarısız; dosya içe aktarılmadı.</p>
-          <ul className="max-h-72 list-disc space-y-1 overflow-y-auto pl-5 text-[0.8125rem] text-ink">
+          <ul className="max-h-72 list-disc space-y-1 overflow-y-auto pl-5 text-13 text-ink">
             {result.errors.map((err) => (
               <li key={err} className="num">
                 {err}

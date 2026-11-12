@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { AppShell } from '../../components/AppShell'
 import { KkbRiskRisers } from '../../components/Kkb'
 import { MarketIntelSummary } from '../../components/MarketIntel'
-import { CHART_COLORS } from '../../components/charts'
+import { CHART_COLORS, ChartFigure, chartTooltipStyle } from '../../components/charts'
 import { Badge, Card, ModelVersionTag, cx } from '../../components/ui'
 import { CREDIT_GRADES } from '../../engine/modelConfig'
 import { formatPercent, formatTL, formatTLShort } from '../../lib/format'
@@ -29,6 +29,10 @@ export function PortfolioSummary() {
       ? summary.gradeCounts
       : (Object.fromEntries(CREDIT_GRADES.map((g) => [g, views.filter((v) => v.current.grade === g).length])) as Record<string, number>)
   const gradeData = CREDIT_GRADES.map((g) => ({ grade: g, count: gradeCounts[g] }))
+  const gradeTotal = gradeData.reduce((acc, g) => acc + g.count, 0)
+  const topGrade = gradeData.reduce((top, g) => (g.count > top.count ? g : top), gradeData[0])
+  const gradeSummary =
+    gradeTotal === 0 ? 'Bu görünümde firma yok.' : `${gradeTotal} firma; en kalabalık not ${topGrade.grade} (${topGrade.count} firma). Notlar güncel veri ve aktif modelle hesaplanır.`
   const pendingCount = views.filter((v) => v.status === 'pending').length
   // Seçili ölçekteki firmaların sektörleri (piyasa istihbaratı özeti için)
   const intelSectors = [...new Set(views.map((v) => v.firm.sectorId))].map((sectorId) => ({
@@ -49,7 +53,7 @@ export function PortfolioSummary() {
                 key={s}
                 type="button"
                 onClick={() => setSegment(s)}
-                className={cx('rounded px-2.5 py-1 text-xs', segment === s ? 'bg-surface font-medium text-navy shadow-card' : 'text-muted hover:text-ink')}
+                className={cx('min-h-7 rounded px-2.5 py-1 text-xs pointer-coarse:min-h-10 pointer-coarse:px-3', segment === s ? 'bg-surface font-medium text-navy shadow-card' : 'text-muted hover:text-ink')}
               >
                 {SEGMENT_FILTER_LABELS[s]}
               </button>
@@ -81,7 +85,7 @@ export function PortfolioSummary() {
                   key={s}
                   type="button"
                   onClick={() => setScope(s)}
-                  className={cx('rounded px-2.5 py-1 text-xs', scope === s ? 'bg-surface font-medium text-navy shadow-card' : 'text-muted')}
+                  className={cx('min-h-7 rounded px-2.5 py-1 text-xs pointer-coarse:min-h-10 pointer-coarse:px-3', scope === s ? 'bg-surface font-medium text-navy shadow-card' : 'text-muted')}
                 >
                   {s === 'portfolio' ? 'Portföy' : 'Tüm firmalar'}
                 </button>
@@ -89,17 +93,22 @@ export function PortfolioSummary() {
             </div>
           }
         >
-          <div className="h-60">
+          <ChartFigure
+            chartClassName="h-60"
+            showSummary
+            summary={gradeSummary}
+            table={{ caption: 'Not dağılımı', head: ['Not', 'Firma sayısı'], rows: gradeData.map((g) => [g.grade, g.count]) }}
+          >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={gradeData} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
                 <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-                <XAxis dataKey="grade" tick={{ fontSize: 12, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={{ stroke: '#DFE2DC' }} tickLine={false} />
+                <XAxis dataKey="grade" tick={{ fontSize: 12, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={{ stroke: CHART_COLORS.line }} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={false} tickLine={false} />
-                <Tooltip cursor={{ fill: '#ECEEE8' }} formatter={(v) => [`${v} firma`, 'Adet']} contentStyle={{ fontSize: 12, borderRadius: 4, border: '1px solid #DFE2DC' }} />
+                <Tooltip cursor={{ fill: CHART_COLORS.hover }} formatter={(v) => [`${v} firma`, 'Adet']} contentStyle={chartTooltipStyle} />
                 <Bar dataKey="count" fill={CHART_COLORS.navy} radius={[2, 2, 0, 0]} maxBarSize={44} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
-          </div>
+          </ChartFigure>
         </Card>
 
         <Card title="Sektör dağılımı" subtitle="Onaylı limit tutarına göre">
@@ -161,7 +170,16 @@ export function PortfolioSummary() {
                   {summary.warnings.map((v) => (
                     <tr key={v.firm.id} onClick={() => navigate(`/portfoy/firma/${v.firm.id}`)} className="cursor-pointer border-b border-line last:border-b-0 hover:bg-subtle/60">
                       <td className="px-5 py-3">
-                        <div className="font-medium text-ink">{v.firm.name}</div>
+                        <button
+                          type="button"
+                          className="rounded-sm text-left font-medium text-ink hover:underline"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            navigate(`/portfoy/firma/${v.firm.id}`)
+                          }}
+                        >
+                          {v.firm.name}
+                        </button>
                         <div className="text-xs text-muted">{config.sectors[v.firm.sectorId].label}</div>
                       </td>
                       <td className="px-3 py-3">

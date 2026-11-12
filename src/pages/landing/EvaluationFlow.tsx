@@ -60,7 +60,7 @@ function StepData({ step, evaluation: ev, config }: { step: StepId; evaluation: 
                 const s = strengthLabel(i.score!, config)
                 return (
                   <li key={i.label} className="inline-flex items-center gap-1.5 rounded border border-line bg-canvas px-2 py-1 text-xs text-ink">
-                    <span className={cx('h-1.5 w-1.5 rounded-full', s === 'Güçlü' ? 'bg-positive' : s === 'Orta' ? 'bg-warning' : 'bg-negative')} />
+                    <span className={cx('h-1.5 w-1.5 rounded-full', s === 'Güçlü' ? 'bg-positive' : s === 'Orta' ? 'bg-warning-mark' : 'bg-negative')} />
                     {i.label}
                   </li>
                 )
@@ -116,7 +116,7 @@ function StepData({ step, evaluation: ev, config }: { step: StepId; evaluation: 
       if (!t || t.limit <= 0) return <p className="text-sm text-muted">Bu firma için limit önerilmiyor.</p>
       return (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-md border border-[#cbd8ec] bg-accent-soft px-4 py-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-md border border-accent-line bg-accent-soft px-4 py-3">
             <span className="text-sm text-ink">Önerilen limit</span>
             <span className="num text-xl font-semibold text-navy">{formatTL(t.limit)}</span>
           </div>
@@ -222,10 +222,10 @@ export function EvaluationFlow() {
                 selected ? 'border-navy bg-navy text-white' : 'border-line hover:bg-surface',
               )}
             >
-              <span className={cx('num w-4 shrink-0 text-sm', selected ? 'text-[#b9ccea]' : 'text-faint')}>{i + 1}</span>
+              <span className={cx('num w-4 shrink-0 text-sm', selected ? 'text-on-navy' : 'text-faint')}>{i + 1}</span>
               <span className="min-w-0 flex-1">
                 <span className={cx('block font-semibold', selected ? 'text-white' : 'text-navy')}>{s.title}</span>
-                <span className={cx('mt-0.5 hidden text-sm leading-relaxed sm:block', selected ? 'text-[#b9c3d3]' : 'text-muted')}>{s.text}</span>
+                <span className={cx('mt-0.5 hidden text-sm leading-relaxed sm:block', selected ? 'text-on-navy' : 'text-muted')}>{s.text}</span>
               </span>
               <ArrowRight size={16} className={cx('hidden shrink-0 self-center transition-transform lg:block', selected ? 'text-white' : 'text-faint opacity-0 group-hover:translate-x-0.5 group-hover:opacity-100')} />
             </button>

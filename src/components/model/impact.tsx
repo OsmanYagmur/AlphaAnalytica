@@ -2,14 +2,18 @@ import { ArrowDown, ArrowRight, ArrowUp, ExternalLink, GitCommitHorizontal, X } 
 import { useState } from 'react'
 import { FIRMS } from '../../data'
 import type { FirmImpact, ImpactSummary } from '../../engine/impact'
+import { gradeRank } from '../../engine/rating'
 import { formatNumber, formatSignedPercent, formatScore, formatTL } from '../../lib/format'
 import { navigate } from '../../lib/router'
+import { nextSort, sortRows, type SortState } from '../../lib/sort'
 import { nextVersionNumber, useAppState } from '../../store/appStore'
 import { editorActions, setImpactPanelOpen, useImpact, useModelEditor } from '../../store/modelEditor'
 import { showToast } from '../toast'
-import { Badge, Button, Field, GradeBadge, Modal, cx, inputClass } from '../ui'
+import { Badge, Button, Field, GradeBadge, Modal, SortTh, cx, inputClass } from '../ui'
 
 const FIRM_NAMES = Object.fromEntries(FIRMS.map((f) => [f.id, f.name]))
+
+type ImpactSortKey = 'firm' | 'score' | 'grade' | 'before' | 'after' | 'change'
 
 export function firmName(id: string): string {
   return FIRM_NAMES[id] ?? id
@@ -34,19 +38,19 @@ export function ImpactSummaryCards({ summary, compact }: { summary: ImpactSummar
     <div className={cx('grid gap-2', compact ? 'grid-cols-3' : 'grid-cols-2 md:grid-cols-5')}>
       {cards.map((c) => (
         <div key={c.label} className="rounded-md border border-line bg-surface px-3 py-2">
-          <p className="text-[0.6875rem] text-muted">{c.label}</p>
+          <p className="text-xs text-muted">{c.label}</p>
           <p className={cx('num text-xl font-semibold', c.tone)}>{c.value}</p>
         </div>
       ))}
       <div className={cx('rounded-md border border-line bg-surface px-3 py-2', compact && 'col-span-3')}>
-        <p className="text-[0.6875rem] text-muted">Toplam önerilen limit değişimi</p>
+        <p className="text-xs text-muted">Toplam önerilen limit değişimi</p>
         <p className={cx('num text-base font-semibold', limitDelta < 0 ? 'text-negative' : limitDelta > 0 ? 'text-positive' : 'text-navy')}>
           {limitDelta > 0 ? '+' : ''}
           {formatTL(limitDelta)} <span className="text-xs font-normal">({formatSignedPercent(limitPct)})</span>
         </p>
       </div>
       <div className={cx('rounded-md border border-line bg-surface px-3 py-2', compact && 'col-span-3')}>
-        <p className="text-[0.6875rem] text-muted">Ortalama PD değişimi</p>
+        <p className="text-xs text-muted">Ortalama PD değişimi</p>
         <p className="num text-base font-semibold text-navy">
           {formatPdChange(summary.avgPdBefore, summary.avgPdAfter)}
           <span className="ml-1 text-xs font-normal text-muted">
@@ -65,18 +69,29 @@ function GradeStep({ steps }: { steps: number }) {
 }
 
 export function ImpactTable({ rows, compact, onSelect, selected }: { rows: FirmImpact[]; compact?: boolean; onSelect?: (id: string) => void; selected?: string }) {
-  const sorted = [...rows].sort((a, b) => Math.abs(b.gradeSteps) - Math.abs(a.gradeSteps) || Math.abs(b.scoreChange) - Math.abs(a.scoreChange))
+  const [sort, setSort] = useState<SortState<ImpactSortKey> | null>(null)
+  const onSort = (key: ImpactSortKey) => setSort((cur) => nextSort(cur, key, key === 'firm' || key === 'grade' ? 'asc' : 'desc'))
+  // Varsayılan sıra: notu değişenler ve skoru en çok oynayanlar üstte
+  const byImpact = [...rows].sort((a, b) => Math.abs(b.gradeSteps) - Math.abs(a.gradeSteps) || Math.abs(b.scoreChange) - Math.abs(a.scoreChange))
+  const sorted = sortRows(byImpact, sort, {
+    firm: (r) => firmName(r.firmId),
+    score: (r) => r.after.score,
+    grade: (r) => gradeRank(r.after.grade),
+    before: (r) => r.before.limit,
+    after: (r) => r.after.limit,
+    change: (r) => (r.before.limit === 0 && r.after.limit === 0 ? null : r.limitChange),
+  })
   return (
     <div className="overflow-x-auto">
       <table className={cx('w-full', compact ? 'text-xs' : 'min-w-[820px] text-sm')}>
         <thead>
           <tr className="border-b border-line text-left">
-            <th className="label-caps px-3 py-2 font-semibold">Firma</th>
-            <th className="label-caps px-2 py-2 text-right font-semibold">Skor</th>
-            <th className="label-caps px-2 py-2 font-semibold">Not</th>
-            {!compact && <th className="label-caps px-2 py-2 text-right font-semibold">Mevcut limit</th>}
-            {!compact && <th className="label-caps px-2 py-2 text-right font-semibold">Yeni limit</th>}
-            <th className="label-caps px-3 py-2 text-right font-semibold">{compact ? 'Limit' : 'Değişim'}</th>
+            <SortTh label="Firma" sortKey="firm" sort={sort} onSort={onSort} className="px-3 py-2" />
+            <SortTh label="Skor" sortKey="score" sort={sort} onSort={onSort} align="right" className="px-2 py-2" />
+            <SortTh label="Not" sortKey="grade" sort={sort} onSort={onSort} className="px-2 py-2" />
+            {!compact && <SortTh label="Mevcut limit" sortKey="before" sort={sort} onSort={onSort} align="right" className="px-2 py-2" />}
+            {!compact && <SortTh label="Yeni limit" sortKey="after" sort={sort} onSort={onSort} align="right" className="px-2 py-2" />}
+            <SortTh label={compact ? 'Limit' : 'Değişim'} sortKey="change" sort={sort} onSort={onSort} align="right" className="px-3 py-2" />
           </tr>
         </thead>
         <tbody>
@@ -92,7 +107,21 @@ export function ImpactTable({ rows, compact, onSelect, selected }: { rows: FirmI
               )}
             >
               <td className={cx('py-2', compact ? 'max-w-[8.5rem] truncate pl-1 pr-2' : 'px-3')} title={firmName(r.firmId)}>
-                {firmName(r.firmId)}
+                {onSelect ? (
+                  <button
+                    type="button"
+                    aria-pressed={selected === r.firmId}
+                    className="max-w-full truncate rounded-sm text-left hover:underline"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onSelect(r.firmId)
+                    }}
+                  >
+                    {firmName(r.firmId)}
+                  </button>
+                ) : (
+                  firmName(r.firmId)
+                )}
               </td>
               <td className="num whitespace-nowrap px-2 py-2 text-right">
                 <span className="text-muted">{formatScore(r.before.score)}</span>
@@ -129,7 +158,7 @@ export function ImpactPanel({ docked }: { docked: boolean }) {
     <div className={cx('flex h-full flex-col bg-surface', docked ? 'rounded-lg border border-line shadow-card' : 'border-l border-line shadow-pop')}>
       <div className="flex items-start justify-between gap-2 border-b border-line px-4 py-3">
         <div>
-          <p className="text-[0.9375rem] font-semibold text-ink">Etki Önizleme</p>
+          <p className="text-base font-semibold text-ink">Etki Önizleme</p>
           <p className="text-xs text-muted">
             Aktif model ({activeVersion}) → kaydedilmemiş parametreler · {firms.length} firma
           </p>
@@ -201,7 +230,7 @@ export function SaveVersionModal({ open, onClose }: { open: boolean; onClose: ()
       </div>
       {editor.issues.length > 0 && <p className="mb-3 text-sm text-negative">{editor.issues.length} doğrulama hatası giderilmeden kaydedilemez.</p>}
       <div className="mb-4 max-h-40 overflow-y-auto rounded-md border border-line">
-        <table className="w-full text-[0.8125rem]">
+        <table className="w-full text-13">
           <tbody>
             {editor.pending.slice(0, 40).map((c) => (
               <tr key={c.path} className="border-b border-line last:border-b-0">

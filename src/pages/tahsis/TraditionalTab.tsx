@@ -24,7 +24,7 @@ function TrialBalanceTable({ firm }: { firm: Firm }) {
   const total = (k: 'debit' | 'credit' | 'debitTotal' | 'creditTotal') => lines.reduce((a, l) => a + Math.round((l[k] ?? 0) * 100), 0) / 100
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[820px] text-[0.8125rem]">
+      <table className="w-full min-w-[820px] text-13">
         <thead>
           <tr className="border-b border-line text-left">
             <th className="label-caps w-14 py-2 pr-3 font-semibold">Kod</th>

@@ -60,7 +60,7 @@ function InfoTip({ label, children }: { label: string; children: ReactNode }) {
         }}
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
-        className={cx('rounded-sm p-0.5 transition-colors hover:text-accent', visible ? 'text-accent' : 'text-faint')}
+        className={cx('-m-1 inline-flex h-6 w-6 items-center justify-center rounded-sm transition-colors hover:text-accent', visible ? 'text-accent' : 'text-faint')}
       >
         <Info size={13} strokeWidth={2} />
       </button>

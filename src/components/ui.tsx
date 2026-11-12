@@ -1,12 +1,27 @@
-import { Minus, Plus, X } from 'lucide-react'
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { ChevronDown, ChevronUp, ChevronsUpDown, Minus, Plus, X } from 'lucide-react'
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { CreditGrade } from '../engine/modelConfig'
+import { focusMain } from '../lib/a11y'
 import { formatScore } from '../lib/format'
+import type { SortState } from '../lib/sort'
 import type { FirmStatus } from '../store/evaluations'
 
 export function cx(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(' ')
+}
+
+/** Klavye kullanıcıları için "İçeriğe atla": yalnızca odaklanınca görünür, menüyü geçip ana içeriğe götürür (R27). */
+export function SkipToContent() {
+  return (
+    <button
+      type="button"
+      onClick={focusMain}
+      className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-md focus:bg-navy focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+    >
+      İçeriğe atla
+    </button>
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -28,7 +43,7 @@ export function Card({ title, subtitle, actions, children, className, bodyClassN
       {(title || actions) && (
         <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-line px-5 py-3">
           <div className="min-w-0 flex-1 basis-[12rem]">
-            {title && <h2 className="text-[0.9375rem] font-semibold text-ink">{title}</h2>}
+            {title && <h2 className="text-base font-semibold text-ink">{title}</h2>}
             {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
           </div>
           {actions && <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2">{actions}</div>}
@@ -48,9 +63,9 @@ type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'danger' | 'ghost'
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-navy text-white hover:bg-navy-soft border border-navy',
-  accent: 'bg-accent text-white hover:bg-[#1f4680] border border-accent',
+  accent: 'bg-accent text-white hover:bg-accent-hover border border-accent',
   secondary: 'bg-surface text-ink border border-line hover:bg-subtle',
-  danger: 'bg-surface text-negative border border-[#e3c1bd] hover:bg-negative-soft',
+  danger: 'bg-surface text-negative border border-negative-line hover:bg-negative-soft',
   ghost: 'bg-transparent text-muted border border-transparent hover:bg-subtle hover:text-ink',
 }
 
@@ -66,7 +81,7 @@ export function Button({ variant = 'secondary', size = 'md', icon, className, ch
       type="button"
       className={cx(
         'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45',
-        size === 'sm' ? 'h-8 px-3 text-[0.8125rem]' : 'h-9 px-4 text-sm',
+        size === 'sm' ? 'h-8 px-3 text-13 pointer-coarse:min-h-11' : 'h-9 px-4 text-sm pointer-coarse:min-h-11',
         BUTTON_VARIANTS[variant],
         className,
       )}
@@ -86,10 +101,10 @@ export type Tone = 'neutral' | 'positive' | 'warning' | 'negative' | 'accent' | 
 
 const TONES: Record<Tone, string> = {
   neutral: 'bg-subtle text-muted border-line',
-  positive: 'bg-positive-soft text-positive border-[#c9e1d4]',
-  warning: 'bg-warning-soft text-warning border-[#ecdcbc]',
-  negative: 'bg-negative-soft text-negative border-[#eccac6]',
-  accent: 'bg-accent-soft text-accent border-[#cbd8ec]',
+  positive: 'bg-positive-soft text-positive border-positive-line',
+  warning: 'bg-warning-soft text-warning border-warning-line',
+  negative: 'bg-negative-soft text-negative border-negative-line',
+  accent: 'bg-accent-soft text-accent border-accent-line',
   navy: 'bg-navy text-white border-navy',
 }
 
@@ -97,7 +112,7 @@ export function Badge({ tone = 'neutral', children, className }: { tone?: Tone; 
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[0.6875rem] font-medium leading-4',
+        'inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-xs font-medium leading-4',
         className?.includes('whitespace-normal') ? '' : 'whitespace-nowrap',
         TONES[tone],
         className,
@@ -149,7 +164,7 @@ export function StatusBadge({ status, label }: { status: FirmStatus; label?: str
 
 export function ModelVersionTag({ version }: { version: string }) {
   return (
-    <span className="num inline-flex items-center rounded border border-line bg-subtle px-1.5 py-0.5 text-[0.6875rem] text-muted">
+    <span className="num inline-flex items-center rounded border border-line bg-subtle px-1.5 py-0.5 text-xs text-muted">
       Model {version}
     </span>
   )
@@ -192,28 +207,78 @@ interface ModalProps {
   width?: 'md' | 'lg'
 }
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
+/**
+ * Pencere (R27): açılınca odak içeri taşınır, Tab içeride döner, Escape kapatır,
+ * kapanınca odak pencereyi açan öğeye geri verilir.
+ */
 export function Modal({ open, title, onClose, children, footer, width = 'md' }: ModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  // onClose her çizimde yeni olabilir; odak yalnızca açılış/kapanışta taşınsın
+  const closeRef = useRef(onClose)
+  useEffect(() => {
+    closeRef.current = onClose
+  })
+
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const opener = document.activeElement as HTMLElement | null
+    const dialog = dialogRef.current
+    const focusables = () => (dialog ? [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)] : [])
+    // İlk odak: içerikteki ilk alan; yoksa pencerenin kendisi (başlıktaki Kapat düğmesi atlanır)
+    const first = focusables().find((el) => !el.hasAttribute('data-modal-close'))
+    ;(first ?? dialog)?.focus()
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeRef.current()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const items = focusables()
+      if (items.length === 0) {
+        e.preventDefault()
+        return
+      }
+      const firstEl = items[0]
+      const lastEl = items[items.length - 1]
+      const active = document.activeElement
+      if (e.shiftKey && (active === firstEl || !dialog?.contains(active))) {
+        e.preventDefault()
+        lastEl.focus()
+      } else if (!e.shiftKey && (active === lastEl || !dialog?.contains(active))) {
+        e.preventDefault()
+        firstEl.focus()
+      }
+    }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [open, onClose])
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      opener?.focus?.()
+    }
+  }, [open])
 
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[rgb(14_27_46/0.45)] p-4 sm:p-8">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className={cx(
-          'animate-fade-in my-auto w-full rounded-lg border border-line bg-surface shadow-pop',
+          'animate-fade-in my-auto w-full rounded-lg border border-line bg-surface shadow-pop focus:outline-none',
           width === 'lg' ? 'max-w-3xl' : 'max-w-lg',
         )}
       >
         <header className="flex items-center justify-between border-b border-line px-5 py-3">
-          <h2 className="text-[0.9375rem] font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded p-1 text-muted hover:bg-subtle" aria-label="Kapat">
+          <h2 id={titleId} className="text-base font-semibold">
+            {title}
+          </h2>
+          <button type="button" data-modal-close onClick={onClose} className="rounded p-1.5 text-muted hover:bg-subtle" aria-label="Kapat">
             <X size={16} />
           </button>
         </header>
@@ -276,7 +341,7 @@ export function SegmentedControl<T extends string | number>({ value, onChange, i
           aria-checked={item.value === value}
           onClick={() => onChange(item.value)}
           className={cx(
-            'whitespace-nowrap rounded px-2.5 py-1 text-xs transition-colors',
+            'min-h-7 whitespace-nowrap rounded px-2.5 py-1 text-xs transition-colors pointer-coarse:min-h-10 pointer-coarse:px-3',
             item.value === value ? 'bg-surface font-medium text-navy shadow-card' : 'text-muted hover:text-ink',
           )}
         >
@@ -284,6 +349,37 @@ export function SegmentedControl<T extends string | number>({ value, onChange, i
         </button>
       ))}
     </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Sıralanabilir tablo başlığı
+// ---------------------------------------------------------------------------
+
+interface SortThProps<K extends string> {
+  label: ReactNode
+  sortKey: K
+  sort: SortState<K> | null
+  onSort: (key: K) => void
+  align?: 'left' | 'right' | 'center'
+  className?: string
+}
+
+/** Sıralanabilir sütun başlığı: düğme + `aria-sort` (R27). */
+export function SortTh<K extends string>({ label, sortKey, sort, onSort, align = 'left', className }: SortThProps<K>) {
+  const active = sort?.key === sortKey
+  const Icon = !active ? ChevronsUpDown : sort.dir === 'asc' ? ChevronUp : ChevronDown
+  return (
+    <th aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'} className={cx('label-caps font-semibold', align === 'right' && 'text-right', align === 'center' && 'text-center', className)}>
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        className={cx('-mx-1 inline-flex min-h-6 items-center gap-1 rounded px-1 font-semibold hover:text-ink', align === 'right' && 'flex-row-reverse', active ? 'text-navy' : 'text-muted')}
+      >
+        {label}
+        <Icon size={12} aria-hidden="true" className={active ? 'text-navy' : 'text-faint'} />
+      </button>
+    </th>
   )
 }
 
@@ -302,7 +398,7 @@ export function Field({ label, children, error, hint }: { label: ReactNode; chil
 }
 
 export const inputClass =
-  'h-9 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink placeholder:text-faint focus:border-accent focus:outline-none'
+  'h-9 w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-faint focus-visible:border-accent pointer-coarse:min-h-11 pointer-coarse:text-base'
 
 interface NumberInputProps {
   value: number
@@ -324,8 +420,8 @@ export function NumberInput({ value, onChange, step, min, max, suffix, invalid, 
     // Kap sorgusu: kutu dar olduğunda ± düğmeleri gizlenir, sayıya yer kalır (değer klavyeyle girilir)
     <div
       className={cx(
-        '@container flex h-9 items-stretch overflow-hidden rounded-md border',
-        invalid ? 'border-negative' : 'border-line',
+        '@container flex h-9 items-stretch overflow-hidden rounded-md border focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent',
+        invalid ? 'border-negative' : 'border-line-strong',
         edited ? 'bg-edited' : 'bg-surface',
       )}
     >

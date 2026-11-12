@@ -1,5 +1,5 @@
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { CHART_COLORS } from '../../components/charts'
+import { CHART_COLORS, ChartFigure, chartTooltipStyle } from '../../components/charts'
 import { ModelShell } from '../../components/model/ModelShell'
 import { Card } from '../../components/ui'
 import { diffConfigs, type ConfigChange } from '../../engine/configDiff'
@@ -92,17 +92,21 @@ export function ModelOverview() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card title="Not dağılımı" subtitle="Tüm firmalar, aktif model">
-          <div className="h-56">
+          <ChartFigure
+            chartClassName="h-56"
+            summary={`${evals.length} firmanın not dağılımı: ${gradeData.filter((g) => g.count > 0).map((g) => `${g.grade} ${g.count}`).join(', ')}.`}
+            table={{ caption: 'Not dağılımı', head: ['Not', 'Firma sayısı'], rows: gradeData.map((g) => [g.grade, g.count]) }}
+          >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={gradeData} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
                 <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-                <XAxis dataKey="grade" tick={{ fontSize: 12, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} tickLine={false} axisLine={{ stroke: '#DFE2DC' }} />
+                <XAxis dataKey="grade" tick={{ fontSize: 12, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} tickLine={false} axisLine={{ stroke: CHART_COLORS.line }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={false} tickLine={false} />
-                <Tooltip cursor={{ fill: '#ECEEE8' }} formatter={(v) => [`${v} firma`, 'Adet']} contentStyle={{ fontSize: 12, borderRadius: 4 }} />
+                <Tooltip cursor={{ fill: CHART_COLORS.hover }} formatter={(v) => [`${v} firma`, 'Adet']} contentStyle={chartTooltipStyle} />
                 <Bar dataKey="count" fill={CHART_COLORS.navy} radius={[2, 2, 0, 0]} maxBarSize={44} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
-          </div>
+          </ChartFigure>
         </Card>
         <Card title="Aktif model ile v1.0 arasındaki farklar" subtitle={`${vsBase.length} parametre farklı`} bodyClassName="p-0">
           <DiffTable changes={vsBase} beforeLabel="v1.0" afterLabel={activeVersion} empty="Aktif model v1.0 varsayılanlarıyla aynı." />

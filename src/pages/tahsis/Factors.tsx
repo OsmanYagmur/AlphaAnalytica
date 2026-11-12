@@ -13,7 +13,7 @@ function FactorList({ items, tone, empty }: { items: ScoreFactor[]; tone: 'posit
       {items.map((f, i) => (
         <li key={f.id} className="flex gap-3">
           <span
-            className={`num mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-[0.6875rem] font-semibold ${
+            className={`num mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-xs font-semibold ${
               tone === 'positive' ? 'bg-positive-soft text-positive' : 'bg-negative-soft text-negative'
             }`}
           >
@@ -33,14 +33,14 @@ export function Factors({ firm, evaluation, config }: { firm: Firm; evaluation: 
     <Card title="Skoru etkileyen faktörler">
       <div className="grid gap-6 md:grid-cols-2">
         <div>
-          <h3 className="mb-3 flex items-center gap-2 text-[0.8125rem] font-semibold text-positive">
+          <h3 className="mb-3 flex items-center gap-2 text-13 font-semibold text-positive">
             <TrendingUp size={16} />
             Skoru en çok yükselten faktörler
           </h3>
           <FactorList items={positive} tone="positive" empty="Skoru belirgin şekilde yükselten faktör yok." />
         </div>
         <div>
-          <h3 className="mb-3 flex items-center gap-2 text-[0.8125rem] font-semibold text-negative">
+          <h3 className="mb-3 flex items-center gap-2 text-13 font-semibold text-negative">
             <TrendingDown size={16} />
             Skoru en çok düşüren faktörler
           </h3>

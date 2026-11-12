@@ -1,35 +1,68 @@
 @import 'tailwindcss';
 
-/* Tasarım belirteçleri — SPEC.md "TASARIM" ve R21 (marka laciverti + kâğıt zemin) */
+/* Tasarım belirteçleri — SPEC.md "TASARIM", R21 (marka laciverti + kâğıt zemin) ve R27 (erişilebilir kontrast, yazı ölçeği) */
 @theme {
   /* Zemin ve yüzeyler: logo paketindeki kâğıt beyazı (#F5F6F2) ve beyaz */
   --color-canvas: #f5f6f2;
   --color-surface: #ffffff;
   --color-subtle: #eceee8;
   --color-line: #dfe2dc;
+  /* Form alanı ve kontrol kenarlığı: zeminle en az 3:1 (R27) */
+  --color-line-strong: #7c8591;
   /* Marka laciverti (#12233D) ve koyu yüzeyler */
   --color-navy: #12233d;
   --color-navy-soft: #23395a;
   --color-sidebar: #0e1b2e;
   --color-sidebar-line: #1d2d45;
+  --color-sidebar-active: #1b2c46;
+  --color-sidebar-control: #34465f;
+  --color-sidebar-text: #b7c2d3;
+  --color-sidebar-muted: #8b97ab;
+  --color-sidebar-accent: #8fb0e3;
+  /* Lacivert zemin üzerindeki ikincil metinler (tanıtım sayfası alt bilgisi, seçili adım) */
+  --color-on-navy: #b9c3d3;
+  --color-on-navy-muted: #9aa7ba;
   /* Metin */
   --color-ink: #18202c;
   --color-muted: #56606e;
-  --color-faint: #8a929d;
+  /* Soluk metin: her açık zeminde en az 4,5:1 (R27; eski #8a929d 3,1:1 idi) */
+  --color-faint: #636b78;
   /* Vurgu: lacivertle aynı tonda sakin mavi (bağlantı, seçili durum, ikinci veri serisi) */
   --color-accent: #27559b;
+  --color-accent-hover: #1f4680;
   --color-accent-soft: #edf2f9;
+  --color-accent-line: #cbd8ec;
   /* Anlam renkleri */
   --color-positive: #1e7b4f;
   --color-positive-soft: #e7f2ec;
-  --color-warning: #b7791f;
+  --color-positive-line: #c9e1d4;
+  /* Uyarı: metin koyu ton (5,2:1+), ikon ve çubuk eski amber (R27) */
+  --color-warning: #8a5a0b;
+  --color-warning-mark: #b7791f;
   --color-warning-soft: #f7efe1;
+  --color-warning-line: #ecdcbc;
   --color-negative: #b42318;
   --color-negative-soft: #f8e8e6;
+  --color-negative-line: #eccac6;
+  --color-negative-on-dark: #f3b1aa;
   --color-edited: #fdf6e3;
+  /* Grafiklerde azalış / ikincil seri (JS sabitleri: components/charts.tsx CHART_COLORS) */
+  --color-chart-down: #8fa1b8;
 
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Yazı ölçeği (R27): 12 / 13 / 14 / 16 / 18 / 20 / 24 / 32 / 48 / 68 px. 12 px altı kullanılmaz. */
+  --text-13: 0.8125rem;
+  --text-32: 2rem;
+  --text-32--line-height: 1.15;
+  --text-display: 4.25rem;
+  --text-display--line-height: 1.04;
+
+  /* Hareket (R27): yalnızca kısa durum geçişleri */
+  --default-transition-duration: 150ms;
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
 
   /* Köşeler keskin: en fazla 4px */
   --radius-sm: 2px;
@@ -97,7 +130,19 @@
   }
 }
 .animate-fade-in {
-  animation: fade-in 180ms ease-out both;
+  animation: fade-in var(--duration-base) ease-out both;
+}
+
+/* "Hareketi azalt" sistem tercihi (R27): animasyon ve geçiş yok */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Yazdırma (R24): A4; uygulama kabuğu gizlenir, kredi teklif özeti beyaz zeminde ve renkleriyle basılır */

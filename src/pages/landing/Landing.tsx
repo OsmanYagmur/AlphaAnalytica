@@ -10,10 +10,11 @@ import { ROLE_HOME } from '../../components/AppShell'
 import { Gauge } from '../../components/Gauge'
 import { Logo } from '../../components/Logo'
 import { SeasonalityChart } from '../../components/charts'
-import { GradeBadge, ScoreBar, cx } from '../../components/ui'
+import { GradeBadge, ScoreBar, SkipToContent, cx } from '../../components/ui'
 import { FIRMS } from '../../data'
 import { strengthLabel } from '../../engine/factors'
 import { SECTOR_IDS, type AlternativeIndicatorConfig } from '../../engine/modelConfig'
+import { MAIN_ID, prefersReducedMotion, useFocusMainOnMount } from '../../lib/a11y'
 import { formatNumber, formatTL } from '../../lib/format'
 import { navigate } from '../../lib/router'
 import { MODEL_MANAGER_PIN, actions } from '../../store/appStore'
@@ -48,7 +49,7 @@ const SECTIONS = [
 type SectionId = (typeof SECTIONS)[number]['id']
 
 function scrollToSection(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  document.getElementById(id)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
 }
 
 function openDemo() {
@@ -76,9 +77,9 @@ function Section({ id, label, title, lead, children }: { id: SectionId; label: s
         <div className="grid gap-x-12 gap-y-5 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <p className="text-sm font-medium text-accent">{label}</p>
-            <h2 className="mt-3 text-[1.75rem] font-semibold leading-[1.15] tracking-tight text-navy sm:text-4xl">{title}</h2>
+            <h2 className="mt-3 text-2xl font-semibold leading-[1.15] tracking-tight text-navy sm:text-32">{title}</h2>
           </div>
-          {lead && <p className="text-base leading-relaxed text-muted sm:text-[1.0625rem] lg:col-span-5 lg:col-start-8 lg:pt-9">{lead}</p>}
+          {lead && <p className="text-base leading-relaxed text-muted sm:text-lg lg:col-span-5 lg:col-start-8 lg:pt-9">{lead}</p>}
         </div>
         <div className="mt-12 sm:mt-14">{children}</div>
       </Container>
@@ -102,7 +103,7 @@ function ButtonPrimary({ children, onClick, tone = 'navy', className }: { childr
       type="button"
       onClick={onClick}
       className={cx(
-        'group inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-[0.9375rem] font-medium transition-colors',
+        'group inline-flex h-11 items-center justify-center gap-2 rounded-md px-5 text-base font-medium transition-colors',
         tone === 'navy' ? 'bg-navy text-white hover:bg-navy-soft' : 'bg-white text-navy hover:bg-subtle',
         className,
       )}
@@ -184,11 +185,11 @@ function TopNav() {
         <div className="border-t border-line lg:hidden">
           <Container className="flex flex-col py-2">
             {SECTIONS.map((s) => (
-              <button key={s.id} type="button" onClick={() => go(s.id)} className="border-b border-line py-3 text-left text-[0.9375rem] text-ink last:border-b-0">
+              <button key={s.id} type="button" onClick={() => go(s.id)} className="border-b border-line py-3 text-left text-base text-ink last:border-b-0">
                 {s.label}
               </button>
             ))}
-            <button type="button" onClick={openDemo} className="mt-3 mb-2 inline-flex h-11 items-center justify-center rounded-md bg-navy text-[0.9375rem] font-medium text-white sm:hidden">
+            <button type="button" onClick={openDemo} className="mt-3 mb-2 inline-flex h-11 items-center justify-center rounded-md bg-navy text-base font-medium text-white sm:hidden">
               Demoyu aç
             </button>
           </Container>
@@ -232,7 +233,7 @@ function LiveEvaluation() {
           </div>
         </div>
       </div>
-      <figcaption className="mt-3 text-[0.8125rem] leading-relaxed text-muted">
+      <figcaption className="mt-3 text-13 leading-relaxed text-muted">
         Canlı örnek, demo verisi. Bilançosu tek başına zayıf görünen bir kırtasiye, alternatif veriyle kredi alabilir hale geliyor.
       </figcaption>
     </figure>
@@ -253,7 +254,7 @@ function Hero() {
       <Container className="grid items-start gap-x-16 gap-y-12 pb-14 pt-12 sm:pt-20 lg:grid-cols-12 lg:pb-20">
         <div className="lg:col-span-7 lg:pt-6">
           <p className="text-sm font-medium text-accent">Dinamik bilançolar ile risk analizi</p>
-          <h1 className="mt-5 text-[2.75rem] font-light leading-[1.04] tracking-[-0.02em] text-navy sm:text-6xl lg:text-[4.25rem]">
+          <h1 className="mt-5 text-5xl font-light leading-[1.04] tracking-[-0.02em] text-navy lg:text-display">
             Bilançonun <span className="font-semibold">ötesini</span> görün.
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
@@ -261,7 +262,7 @@ function Hero() {
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
             <ButtonPrimary onClick={openDemo}>Canlı demoyu aç</ButtonPrimary>
-            <button type="button" onClick={() => scrollToSection('cozum')} className="text-[0.9375rem] font-medium text-navy underline decoration-line decoration-1 underline-offset-[6px] transition-colors hover:decoration-navy">
+            <button type="button" onClick={() => scrollToSection('cozum')} className="text-base font-medium text-navy underline decoration-line decoration-1 underline-offset-[6px] transition-colors hover:decoration-navy">
               Nasıl çalışır?
             </button>
           </div>
@@ -302,7 +303,7 @@ function ProblemSection() {
           {PROBLEMS.map((p) => (
             <li key={p.title} className="border-t border-line py-5">
               <h3 className="font-semibold text-navy">{p.title}</h3>
-              <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted">{p.text}</p>
+              <p className="mt-1.5 text-base leading-relaxed text-muted">{p.text}</p>
             </li>
           ))}
         </ul>
@@ -317,7 +318,7 @@ function ProblemSection() {
                 <SeasonalityChart months={view.evaluation.alternative.seasonalFit.months} expected={view.evaluation.alternative.seasonalFit.expected} actual={view.evaluation.alternative.seasonalFit.actual} />
               </div>
             </div>
-            <figcaption className="mt-3 text-[0.8125rem] leading-relaxed text-muted">
+            <figcaption className="mt-3 text-13 leading-relaxed text-muted">
               Yaz aylarında ciro yıllık ortalamanın çok altında. Sezon profili bilinmeden bakıldığında bu bir bozulma gibi görünür; oysa beklenen desenle birebir örtüşüyor. Demo verisi.
             </figcaption>
           </figure>
@@ -335,7 +336,7 @@ function Comparison() {
   return (
     <>
       {/* Geniş ekran: üç sütunlu tablo */}
-      <table className="hidden w-full text-[0.9375rem] md:table">
+      <table className="hidden w-full text-base md:table">
         <thead>
           <tr className="border-b border-line text-left text-sm">
             <th className="w-1/5 py-3 pr-6 font-normal text-muted" />
@@ -385,7 +386,7 @@ function SolutionSection() {
         {PILLARS.map((p) => (
           <div key={p.title} className="border-t border-navy pt-4">
             <h3 className="font-semibold text-navy">{p.title}</h3>
-            <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">{p.text}</p>
+            <p className="mt-2 text-base leading-relaxed text-muted">{p.text}</p>
           </div>
         ))}
       </div>
@@ -462,7 +463,7 @@ function ProductScreens() {
               tabIndex={selected ? 0 : -1}
               onClick={() => select(i)}
               className={cx(
-                '-mb-px whitespace-nowrap border-b-2 pb-3 text-[0.9375rem] font-medium transition-colors',
+                '-mb-px whitespace-nowrap border-b-2 pb-3 text-base font-medium transition-colors',
                 selected ? 'border-navy text-navy' : 'border-transparent text-muted hover:text-ink',
               )}
             >
@@ -486,7 +487,7 @@ function ProductScreens() {
           className="block h-auto w-full rounded-lg border border-line bg-surface"
         />
       </div>
-      <figcaption className="mt-3 flex flex-wrap justify-between gap-x-8 gap-y-1 text-[0.8125rem] leading-relaxed text-muted">
+      <figcaption className="mt-3 flex flex-wrap justify-between gap-x-8 gap-y-1 text-13 leading-relaxed text-muted">
         <span className="max-w-3xl">{INTERFACES[active].screen.caption}</span>
         <span>Ekran görüntüsü · Model v1.0, demo verisi</span>
       </figcaption>
@@ -512,7 +513,7 @@ function ProductSection() {
             className={cx('group flex flex-col py-7 text-left transition-colors hover:bg-surface lg:px-7', i > 0 && 'max-lg:border-t max-lg:border-line', i === 0 && 'lg:pl-0', i === 2 && 'lg:pr-0')}
           >
             <h3 className="text-xl font-semibold text-navy">{it.title}</h3>
-            <p className="mt-1.5 text-[0.9375rem] text-muted">{it.text}</p>
+            <p className="mt-1.5 text-base text-muted">{it.text}</p>
             <ul className="mt-5 w-full flex-1 border-t border-line text-sm text-ink">
               {it.points.map((p) => (
                 <li key={p} className="border-b border-line py-2.5 leading-snug">
@@ -534,7 +535,7 @@ function ProductSection() {
           {CAPABILITIES.map((c) => (
             <div key={c.title} className="grid gap-x-10 gap-y-1 border-b border-line py-4 md:grid-cols-12">
               <dt className="font-medium text-navy md:col-span-4">{c.title}</dt>
-              <dd className="text-[0.9375rem] leading-relaxed text-muted md:col-span-8">{c.text}</dd>
+              <dd className="text-base leading-relaxed text-muted md:col-span-8">{c.text}</dd>
             </div>
           ))}
         </dl>
@@ -647,7 +648,7 @@ function MarketSection() {
         {AUDIENCES.map((a) => (
           <div key={a.title} className="grid gap-x-10 gap-y-1 border-b border-line py-4 md:grid-cols-12">
             <dt className="font-medium text-navy md:col-span-4">{a.title}</dt>
-            <dd className="text-[0.9375rem] leading-relaxed text-muted md:col-span-8">{a.text}</dd>
+            <dd className="text-base leading-relaxed text-muted md:col-span-8">{a.text}</dd>
           </div>
         ))}
       </dl>
@@ -659,7 +660,7 @@ function MarketSection() {
             <li key={s.title} className="border-b border-line py-5 lg:border-b-0">
               <span className="num text-sm text-faint">{i + 1}</span>
               <p className="mt-2 font-semibold text-navy">{s.title}</p>
-              <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted">{s.text}</p>
+              <p className="mt-1.5 text-base leading-relaxed text-muted">{s.text}</p>
             </li>
           ))}
         </ol>
@@ -688,7 +689,7 @@ function RiskSection() {
         {RISKS.map((r) => (
           <div key={r.risk} className="grid gap-x-10 gap-y-1.5 border-b border-line py-4 md:grid-cols-12">
             <dt className="font-medium text-navy md:col-span-5">{r.risk}</dt>
-            <dd className="text-[0.9375rem] leading-relaxed text-muted md:col-span-7">{r.measure}</dd>
+            <dd className="text-base leading-relaxed text-muted md:col-span-7">{r.measure}</dd>
           </div>
         ))}
       </dl>
@@ -706,9 +707,9 @@ const AVATAR = 'h-24 w-24 shrink-0 rounded-md sm:h-28 sm:w-28'
 function Silhouette() {
   return (
     <svg viewBox="0 0 112 112" aria-hidden className={AVATAR}>
-      <rect width="112" height="112" fill="#E4E8EC" />
-      <circle cx="56" cy="44" r="19" fill="#A3AEBD" />
-      <path d="M19 112c0-22.5 16.6-39 37-39s37 16.5 37 39z" fill="#A3AEBD" />
+      <rect width="112" height="112" className="fill-subtle" />
+      <circle cx="56" cy="44" r="19" className="fill-line-strong" />
+      <path d="M19 112c0-22.5 16.6-39 37-39s37 16.5 37 39z" className="fill-line-strong" />
     </svg>
   )
 }
@@ -738,7 +739,7 @@ function TeamSection() {
                   {m.badge && <span className="font-medium">{m.badge} · </span>}
                   {m.role}
                 </p>
-                {m.responsibility && <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-muted">{m.responsibility}</p>}
+                {m.responsibility && <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted">{m.responsibility}</p>}
                 {m.education && <p className="mt-1.5 text-sm text-muted">{m.education}</p>}
               </div>
               {(m.cv || m.links?.linkedin || m.links?.website) && (
@@ -774,10 +775,10 @@ function Closing() {
     <footer className="bg-navy text-white">
       <Container className="grid items-end gap-x-12 gap-y-8 py-16 sm:py-20 lg:grid-cols-12">
         <div className="lg:col-span-8">
-          <p className="text-[2rem] font-light leading-[1.1] tracking-[-0.01em] sm:text-5xl">
+          <p className="text-32 font-light leading-[1.1] tracking-[-0.01em] sm:text-5xl">
             Demoyu <span className="font-semibold">kendiniz</span> deneyin.
           </p>
-          <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-[#b9c3d3]">Hayali firmalarla hazırlanmış canlı demo tarayıcınızda çalışır; kurulum ya da hesap gerekmez.</p>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-on-navy">Hayali firmalarla hazırlanmış canlı demo tarayıcınızda çalışır; kurulum ya da hesap gerekmez.</p>
         </div>
         <div className="lg:col-span-4 lg:justify-self-end">
           <ButtonPrimary onClick={openDemo} tone="white">
@@ -789,23 +790,23 @@ function Closing() {
         <Container className="flex flex-col gap-x-10 gap-y-6 py-8 lg:flex-row lg:items-center">
           <div className="shrink-0">
             <Logo />
-            <p className="mt-2.5 text-sm text-[#9aa7ba]">{SLOGAN}</p>
+            <p className="mt-2.5 text-sm text-on-navy-muted">{SLOGAN}</p>
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2 lg:ml-auto" aria-label="Alt menü">
             {SECTIONS.map((s) => (
-              <button key={s.id} type="button" onClick={() => scrollToSection(s.id)} className="text-sm text-[#b9c3d3] transition-colors hover:text-white">
+              <button key={s.id} type="button" onClick={() => scrollToSection(s.id)} className="text-sm text-on-navy transition-colors hover:text-white">
                 {s.label}
               </button>
             ))}
           </nav>
         </Container>
-        <Container className="flex flex-wrap justify-between gap-x-8 gap-y-2 pb-8 text-xs leading-relaxed text-[#7f8ba0]">
+        <Container className="flex flex-wrap justify-between gap-x-8 gap-y-2 pb-8 text-xs leading-relaxed text-on-navy-muted">
           <span>
             © 2026 AlphaAnalytica
             {CONTACT_EMAIL && (
               <>
                 {' · '}
-                <a href={`mailto:${CONTACT_EMAIL}`} className="text-[#b9c3d3] underline-offset-4 transition-colors hover:text-white hover:underline">
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-on-navy underline-offset-4 transition-colors hover:text-white hover:underline">
                   {CONTACT_EMAIL}
                 </a>
               </>
@@ -823,10 +824,12 @@ export function Landing() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [])
+  useFocusMainOnMount()
   return (
     <div className="min-h-screen bg-canvas">
+      <SkipToContent />
       <TopNav />
-      <main>
+      <main id={MAIN_ID} tabIndex={-1} className="focus:outline-none">
         <Hero />
         <ProblemSection />
         <SolutionSection />

@@ -12,7 +12,7 @@ export function SystemRecommendation({ firm, evaluation }: { firm: Firm; evaluat
     <Card title="Sistem önerisi">
       {terms && terms.limit > 0 ? (
         <>
-          <div className="mb-4 rounded-md border border-[#cbd8ec] bg-accent-soft px-4 py-3">
+          <div className="mb-4 rounded-md border border-accent-line bg-accent-soft px-4 py-3">
             <div className="flex gap-3">
               <ShieldCheck size={20} className="mt-0.5 shrink-0 text-accent" />
               <p className="text-sm leading-relaxed text-ink">
@@ -25,7 +25,7 @@ export function SystemRecommendation({ firm, evaluation }: { firm: Firm; evaluat
           <TermsView terms={summarizeSystemTerms(terms)} />
         </>
       ) : (
-        <div className="rounded-md border border-[#eccac6] bg-negative-soft px-4 py-3">
+        <div className="rounded-md border border-negative-line bg-negative-soft px-4 py-3">
           <div className="flex gap-3">
             <ShieldX size={20} className="mt-0.5 shrink-0 text-negative" />
             <div>

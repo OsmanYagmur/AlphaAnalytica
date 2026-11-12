@@ -24,11 +24,11 @@ export function ModelBalance() {
             <div className="mb-3 flex items-end justify-between">
               <div>
                 <p className="label-caps">Geleneksel (w_G)</p>
-                <p className="num text-3xl font-semibold text-navy">%{formatNumber(pctG, 1)}</p>
+                <p className="num text-32 font-semibold text-navy">%{formatNumber(pctG, 1)}</p>
               </div>
               <div className="text-right">
                 <p className="label-caps">Alternatif (w_A)</p>
-                <p className="num text-3xl font-semibold text-accent">%{formatNumber(pctA, 1)}</p>
+                <p className="num text-32 font-semibold text-accent">%{formatNumber(pctA, 1)}</p>
               </div>
             </div>
             <input
@@ -38,10 +38,10 @@ export function ModelBalance() {
               step={1}
               value={pctG}
               onChange={(ev) => setTraditional(Number(ev.target.value))}
-              className="w-full accent-[#12233D]"
+              className="w-full accent-navy"
               aria-label="Geleneksel ağırlık"
             />
-            <div className="mt-1 flex justify-between text-[0.6875rem] text-muted">
+            <div className="mt-1 flex justify-between text-xs text-muted">
               <span>Yalnız alternatif</span>
               <span>%50 / %50</span>
               <span>Yalnız geleneksel</span>

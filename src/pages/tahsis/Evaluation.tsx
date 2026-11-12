@@ -82,7 +82,7 @@ function TopStrip({ view }: { view: FirmView }) {
               <div className="mt-1">
                 <GradeBadge grade={ev.grade} large />
               </div>
-              {ev.override.capped && <p className="mt-1 max-w-[9rem] text-[0.6875rem] leading-snug text-negative">Skor notu {ev.baseGrade}; erken uyarı nedeniyle {ev.grade}</p>}
+              {ev.override.capped && <p className="mt-1 max-w-[9rem] text-xs leading-snug text-negative">Skor notu {ev.baseGrade}; erken uyarı nedeniyle {ev.grade}</p>}
             </div>
             <div>
               <p className="text-xs text-muted">Temerrüt olasılığı</p>
@@ -123,7 +123,7 @@ function EvaluationContent({ view, initialTab }: { view: FirmView; initialTab?: 
   return (
     <div className="animate-fade-in space-y-4">
       {view.decision && (
-        <div className="flex items-start gap-2 rounded-md border border-line bg-surface px-4 py-2.5 text-[0.8125rem] text-muted">
+        <div className="flex items-start gap-2 rounded-md border border-line bg-surface px-4 py-2.5 text-13 text-muted">
           <Info size={15} className="mt-0.5 shrink-0 text-accent" />
           <span>
             Bu başvuru {formatDateTime(view.decision.decidedAt)} tarihinde {view.decision.decidedBy} tarafından karara bağlandı. Değerlendirme, kararın verildiği andaki
@@ -153,8 +153,11 @@ function EvaluationContent({ view, initialTab }: { view: FirmView; initialTab?: 
         </div>
         <div className="min-w-0 space-y-4 xl:col-span-4">
           <SystemRecommendation firm={view.firm} evaluation={view.evaluation} />
-          <DecisionPanel view={view} />
-          <AuditLog firmId={view.firm.id} />
+          {/* Bekleyen başvuruda karar bölümü geniş ekranda sayfa kayarken görünür kalır (R27) */}
+          <div className={cx('space-y-4', !view.decision && 'xl:sticky xl:top-20')}>
+            <DecisionPanel view={view} />
+            <AuditLog firmId={view.firm.id} />
+          </div>
         </div>
       </div>
     </div>
@@ -189,7 +192,7 @@ export function Evaluation({ firmId, initialTab }: { firmId: string; initialTab?
       }
       actions={
         <>
-          <Button size="sm" variant="ghost" icon={<RefreshCw size={14} />} onClick={() => setAnalyzing(true)} disabled={analyzing}>
+          <Button size="sm" variant="ghost" icon={<RefreshCw size={14} />} onClick={() => setAnalyzing(true)} disabled={analyzing} aria-label="Yeniden analiz et">
             <span className="hidden sm:inline">Yeniden analiz et</span>
           </Button>
           <Button size="sm" variant="secondary" icon={<FileText size={14} />} onClick={() => navigate(`/tahsis/firma/${firmId}/ozet`)} disabled={analyzing} aria-label="Kredi teklif özeti">
