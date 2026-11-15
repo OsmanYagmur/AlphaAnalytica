@@ -63,7 +63,9 @@ export function ChartFigure({ summary, showSummary, table, className, chartClass
       </div>
       {showSummary && <figcaption className="mt-2 text-xs leading-relaxed text-muted">{summary}</figcaption>}
       {table && (
-        <table className="sr-only">
+        // sr-only tablo öğesinde genişliği daraltmaz; kap üzerinde uygulanır
+        <div className="sr-only">
+        <table>
           <caption>{table.caption}</caption>
           <thead>
             <tr>
@@ -84,6 +86,7 @@ export function ChartFigure({ summary, showSummary, table, className, chartClass
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </figure>
   )

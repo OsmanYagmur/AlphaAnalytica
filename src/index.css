@@ -90,6 +90,11 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+  /* Yatay kaydırma alanları konumlandırılmış olur: içlerindeki ekran okuyucu metinleri (sr-only)
+     alanın dışına taşıp sayfayı genişletmez (R27) */
+  .overflow-x-auto {
+    position: relative;
+  }
   /* Izgara öğeleri içeriklerinden dar olabilsin; geniş tablolar kendi kaydırma alanında kalır */
   .grid > * {
     min-width: 0;

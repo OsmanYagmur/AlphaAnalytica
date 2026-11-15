@@ -325,8 +325,8 @@ function CurveChart({ points, unit }: { points: Breakpoint[]; unit: UnitDisplay 
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: -24 }}>
           <CartesianGrid stroke={CHART_COLORS.grid} />
-          <XAxis dataKey="x" type="number" domain={['dataMin', 'dataMax']} tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} tickFormatter={(v) => formatNumber(Number(v), unit.digits > 1 ? 1 : unit.digits)} axisLine={false} tickLine={false} />
-          <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
+          <XAxis dataKey="x" type="number" domain={['dataMin', 'dataMax']} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} tickFormatter={(v) => formatNumber(Number(v), unit.digits > 1 ? 1 : unit.digits)} axisLine={false} tickLine={false} />
+          <YAxis domain={[0, 100]} ticks={[0, 50, 100]} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
           <Tooltip contentStyle={{ fontSize: 11, borderRadius: 4 }} formatter={(v) => [formatNumber(Number(v), 1), 'Puan']} labelFormatter={(x) => `${formatNumber(Number(x), unit.digits)} ${unit.suffix}`} />
           <Line type="linear" dataKey="y" stroke={CHART_COLORS.petrol} strokeWidth={2} dot={{ r: 2.5 }} isAnimationActive={false} />
         </LineChart>
@@ -491,7 +491,7 @@ export function SeasonIndexEditor({ path, title, description }: { path: string; 
         aria-label="Sezon endeksi"
       >
         <line x1={pad} x2={W - pad} y1={toY(1)} y2={toY(1)} stroke={CHART_COLORS.reference} strokeDasharray="4 3" />
-        <text x={W - pad + 2} y={toY(1) + 3} fontSize="9" fill={CHART_COLORS.axis} fontFamily="IBM Plex Sans">
+        <text x={W - pad + 2} y={toY(1) + 3} fontSize="11" fill={CHART_COLORS.axis} fontFamily="IBM Plex Sans">
           1,0
         </text>
         {values.map((v, i) => {
@@ -502,7 +502,7 @@ export function SeasonIndexEditor({ path, title, description }: { path: string; 
               <rect x={pad + i * bw} y={pad} width={bw} height={H - pad * 2} fill="transparent" />
               <rect x={x} y={toY(v)} width={bw - 8} height={H - pad - toY(v)} fill={edited ? CHART_COLORS.petrol : CHART_COLORS.navy} rx="1" />
               <rect x={x} y={toY(v) - 3} width={bw - 8} height={4} fill={edited ? CHART_COLORS.petrol : CHART_COLORS.petrolLight} rx="1" />
-              <text x={x + (bw - 8) / 2} y={H - 8} textAnchor="middle" fontSize="10" fill={CHART_COLORS.text} fontFamily="IBM Plex Sans">
+              <text x={x + (bw - 8) / 2} y={H - 8} textAnchor="middle" fontSize="11" fill={CHART_COLORS.text} fontFamily="IBM Plex Sans">
                 {MONTH_SHORT[i]}
               </text>
             </g>

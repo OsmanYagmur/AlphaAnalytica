@@ -86,7 +86,7 @@ function DiscriminationCard({ shown, active, draft }: { shown: ModelValidationRe
                 tick={axisTick}
                 axisLine={chartAxisLine}
                 tickLine={false}
-                label={{ value: 'Temerrüde düşmeyenlerin birikimli payı', position: 'insideBottom', offset: -10, fontSize: 10, fill: CHART_COLORS.axis }}
+                label={{ value: 'Temerrüde düşmeyenlerin birikimli payı', position: 'insideBottom', offset: -10, fontSize: 11, fill: CHART_COLORS.axis }}
               />
               <YAxis type="number" domain={[0, 1]} ticks={[0, 0.25, 0.5, 0.75, 1]} tickFormatter={(v: number) => formatPercent(v, 0)} tick={axisTick} axisLine={false} tickLine={false} />
               <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 1, y: 1 }]} stroke={CHART_COLORS.reference} strokeDasharray="4 4" />
@@ -204,7 +204,7 @@ function CalibrationCard({ shown }: { shown: ModelValidationResult }) {
           }`}
         >
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+            <BarChart data={data} margin={{ top: 16, right: 8, bottom: 0, left: -12 }}>
               <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
               <XAxis dataKey="grade" tick={axisTick} axisLine={chartAxisLine} tickLine={false} />
               <YAxis domain={[0, ratioMax]} tickFormatter={(v: number) => `${formatNumber(v, 1)}×`} tick={axisTick} axisLine={false} tickLine={false} />
@@ -216,7 +216,7 @@ function CalibrationCard({ shown }: { shown: ModelValidationResult }) {
                   return [`${formatNumber(Number(v), 2)}× (gözlenen ${pct(d.observed)}, beklenen ${pct(d.expected)})`, 'Gözlenen / beklenen']
                 }}
               />
-              <ReferenceLine y={1} stroke={CHART_COLORS.navy} strokeDasharray="4 3" label={{ value: 'tam uyum', position: 'insideTopRight', fontSize: 11, fill: CHART_COLORS.axis }} />
+              <ReferenceLine y={1} stroke={CHART_COLORS.navy} strokeDasharray="4 3" label={{ value: 'tam uyum', position: 'insideTopLeft', fontSize: 11, fill: CHART_COLORS.axis }} />
               <Bar dataKey="ratio" maxBarSize={44} isAnimationActive={false}>
                 {data.map((d) => (
                   <Cell key={d.grade} fill={d.status === 'fail' ? CHART_COLORS.negative : d.status === 'watch' ? CHART_COLORS.warning : CHART_COLORS.petrolLight} />

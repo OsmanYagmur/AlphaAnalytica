@@ -422,3 +422,34 @@ Amaç: jürinin veya ziyaretçinin fark edebileceği tutarsızlıkları gidermek
 - **KKEG:** mizan üretecine isteğe bağlı kanunen kabul edilmeyen giderler oranı (`kkegRatio`) eklenir. KVB matrahı = ticari kâr + KKEG; dönem kârı vergisi (691) ve KVB'deki ödenen vergi bu matrah üzerinden hesaplanır, net kâr buna göre azalır. Mizan denkliği geçmiş yıllar kârı (570/580) kalemiyle korunur; banka kredileri ve diğer bilanço kalemleri, dolayısıyla KKB ile mizan uyumu değişmez. KKEG oranları: Defne 0,0004, Anadolu 0,0003, Bodrum 0,0002; diğer firmalarda KKEG yoktur. Bodrum'un KVB satış farkı oranı 0,02 → 0,0198.
 - Skor, not ve limitler değişmez; ekranda ve METODOLOJI.md 10.1'de yalnızca Anadolu Yapı'nın temerrüt olasılığı %5,80 → %5,81 olur. `docs/mizanlar/` altında Defne, Anadolu, Bodrum ve birleşik mizan PDF'leri yeniden üretilmiştir. Demo verisi sürümü `r26` olur (tarayıcıda kayıtlı kararlar başlangıç durumuna döner, model sürümleri korunur).
 - Test: hiçbir firmada pozitif KVB matrahı ve beyanname satış farkı herhangi bir mizan hesabının bakiyesine denk gelmez (zarar eden firmada matrahın net zarara, 691 karşılığının ödenen vergiye eşitliği doğaldır ve kapsam dışıdır).
+
+## R27 — Arayüz yenilemesi: erişilebilirlik, tutarlılık ve veri görselleştirme (Kasım 2026)
+ui-ux-pro-max tasarım sistemi aramasıyla ("banking credit risk B2B dashboard", yoğunluk 8, hareket 2) yapılan denetimin sonucudur; `design-system/alphaanalytica/MASTER.md` dosyasında belgelenir. Yön değişmez: sade İsviçre stili, marka laciverti, IBM Plex Sans, 4 px köşe, kartta gölge yok. Veri setinin önerdiği altın vurgu (amber "uyarı" anlamıyla çakışır), Google Fonts CDN (çevrimdışı kuralı), büyük köşe/gölge ve GSAP kaydırma animasyonu reddedilmiştir. İşlevsellik, hesaplama ve veri akışı değişmez; yeni bağımlılık yoktur. R21'in renk ve yazı maddelerini günceller.
+
+**Belirteçler (`src/index.css`)**
+- Soluk metin #8A929D → **#636B78** (her açık zeminde ≥4,6:1). Yeni **form kenarlığı #7C8591** (≥3,4:1). Uyarı metni #B7791F → **#8A5A0B** (≥5,2:1); #B7791F yalnızca ikon ve grafik işareti (`warning-mark`). Rozet kenarları, kenar çubuğu ve lacivert zemin metinleri için adlandırılmış belirteçler; bileşenlerde doğrudan renk kodu kalmaz (Recharts değerleri `components/charts.tsx` CHART_COLORS'ta, belirteçlerle aynı).
+- Yazı ölçeği 12 / 13 / 14 / 16 / 18 / 20 / 24 / 32 / 48 / 68 px; 10–11 px metin ve keyfi rem değerleri kaldırılır (grafik yazıları dahil en az 11 px).
+- Hareket: varsayılan geçiş 150 ms, belirteçler 120 / 180 ms; `prefers-reduced-motion` açıkken animasyon ve geçiş yoktur, analiz animasyonu atlanır, tanıtım sayfası bölüm kaydırması anlıktır.
+
+**Erişilebilirlik ve etkileşim**
+- Her sayfada klavyeyle görünen "İçeriğe atla" bağlantısı; ana içerik `#icerik`. Sayfa değişince odak ana içeriğe taşınır (ilk yüklemede taşınmaz); kenar çubuğunda geçerli sayfa `aria-current`.
+- Pencereler: açılınca odak ilk alana taşınır, Tab içeride döner, Escape kapatır, kapanınca odak açan düğmeye döner; başlık `aria-labelledby`.
+- Form alanlarında odak çerçevesi kaldırılmaz (2 px halka), kenarlık 3:1. Dokunmatik cihazda düğme, form alanı ve gezinme öğeleri en az 44 px; segment kontrolleri ve bilgi ipucu düğmesi en az 24 px.
+- Mobilde yalnızca ikon kalan düğmelerin erişilebilir adı vardır; uyarı ikonlarının metin karşılığı ekran okuyucuya okunur.
+
+**Tablolar**
+- Başvuru kuyruğu, Portföy firma listesi ve Etki Simülasyonu tablosu sütun başlığına tıklanarak sıralanır (artan / azalan / varsayılan, `aria-sort`); firma adı klavyeyle açılan bir düğmedir.
+- Kuyruk ve firma listesinde filtre, arama, sıralama ve kaydırma konumu firmaya girip dönünce korunur (oturum içi).
+- Yatay kaydırma alanları konumlandırılmıştır; ekran okuyucu metinleri sayfayı genişletmez.
+
+**Grafikler**
+- `ChartFigure`: grafikler tek görsel olarak duyurulur, ana bulgu metin özeti olarak okunur (Portföy skor trendi ve not dağılımında görünür de yazılır), veri ekran okuyucu tablosuyla verilir (sezonsallık, skor trendi, not dağılımları, KKB risk ve gecikme, şelale, duyarlılık, doğrulama).
+- Üçüncü seri rengi #7FA3D6 → #4F78B8; çok serili çizgilerde seriler çizgi stiliyle de ayrılır (ROC: düz / kesikli / noktalı, sezonsallık ve KKB gayrinakdi risk kesikli).
+- Mini grafik 4 noktadan az veride (1–3 aylık dönem) çizilmez; Tahsis gösterge kartında ay ay değerler yazılır, Portföy listesinde gösterilmez.
+- Doğrulama kalibrasyon grafiği gözlenen / beklenen oranını gösterir (1 = tam uyum çizgisi; izlenmeli amber, uyumsuz kırmızı); oranlar nottan nota 100 kat değiştiği için eski grafikte düşük notlar okunmuyordu.
+
+**Yerleşim ve performans**
+- Firma değerlendirmesinde bekleyen başvurunun karar paneli ve karar geçmişi geniş ekranda sayfa kayarken görünür kalır.
+- Tahsis, Portföy ve Model Yöneticisi ekranları rol başına ayrı pakette tembel yüklenir (`src/routes`); tanıtım sayfası ve rol seçimi ilk pakettedir.
+- Tanıtım sayfası: karşılaştırma tablosunun altında ve alt bilgide "Metodolojiyi indir (PDF)"; belge `docs/METODOLOJI.pdf`'ten paketlenir (tek kaynak). Ürün ekran görüntüleri ve paylaşım görseli yeni görünümle yeniden üretilmiştir.
+- Doğrulama: 13 ekran × 1920 / 1366 / 1024 / 390 px × normal ve Sunum Modu'nda yatay taşma ve konsol hatası yok; klavye, pencere odağı ve "hareketi azalt" davranışı tarayıcıda denenmiştir.

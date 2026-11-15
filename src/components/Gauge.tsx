@@ -40,13 +40,13 @@ export function Gauge({ score, label = 'Nihai Skor', size = 184 }: GaugeProps) {
       <text x={cx} y={cy - 14} textAnchor="middle" className="num" fontSize="30" fontWeight="600" fill={CHART_COLORS.navy} fontFamily="IBM Plex Sans">
         {formatScore(score)}
       </text>
-      <text x={cx} y={cy + 6} textAnchor="middle" fontSize="10" fill={CHART_COLORS.text} fontFamily="IBM Plex Sans">
+      <text x={cx} y={cy + 6} textAnchor="middle" fontSize="11" fill={CHART_COLORS.text} fontFamily="IBM Plex Sans">
         {label}
       </text>
-      <text x={cx - r} y={cy + 20} textAnchor="middle" fontSize="9" fill={CHART_COLORS.axis} fontFamily="IBM Plex Sans">
+      <text x={cx - r} y={cy + 20} textAnchor="middle" fontSize="11" fill={CHART_COLORS.axis} fontFamily="IBM Plex Sans">
         0
       </text>
-      <text x={cx + r} y={cy + 20} textAnchor="middle" fontSize="9" fill={CHART_COLORS.axis} fontFamily="IBM Plex Sans">
+      <text x={cx + r} y={cy + 20} textAnchor="middle" fontSize="11" fill={CHART_COLORS.axis} fontFamily="IBM Plex Sans">
         100
       </text>
     </svg>

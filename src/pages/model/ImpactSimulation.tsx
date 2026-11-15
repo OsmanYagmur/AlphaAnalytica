@@ -54,8 +54,8 @@ function Waterfall({ firmId }: { firmId: string }) {
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 8, bottom: 40, left: -8 }}>
             <CartesianGrid stroke={CHART_COLORS.grid} vertical={false} />
-            <XAxis dataKey="name" interval={0} angle={-30} textAnchor="end" tick={{ fontSize: 10, fill: CHART_COLORS.axis }} axisLine={{ stroke: CHART_COLORS.line }} tickLine={false} />
-            <YAxis domain={[lo, hi]} allowDataOverflow tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
+            <XAxis dataKey="name" interval={0} angle={-30} textAnchor="end" tick={{ fontSize: 11, fill: CHART_COLORS.axis }} axisLine={{ stroke: CHART_COLORS.line }} tickLine={false} />
+            <YAxis domain={[lo, hi]} allowDataOverflow tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
             <Tooltip
               cursor={{ fill: CHART_COLORS.hover }}
               contentStyle={tooltipStyle}
@@ -115,14 +115,14 @@ function Sensitivity({ firmId }: { firmId: string }) {
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 36, bottom: 0, left: -12 }}>
             <CartesianGrid stroke={CHART_COLORS.grid} />
-            <XAxis dataKey="x" type="number" domain={['dataMin', 'dataMax']} tickFormatter={(v) => formatNumber(Number(v), param.scale === 100 ? 0 : 1)} tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
-            <YAxis domain={[lo, hi]} tick={{ fontSize: 10, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
+            <XAxis dataKey="x" type="number" domain={['dataMin', 'dataMax']} tickFormatter={(v) => formatNumber(Number(v), param.scale === 100 ? 0 : 1)} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
+            <YAxis domain={[lo, hi]} tick={{ fontSize: 11, fill: CHART_COLORS.axis, fontFamily: 'IBM Plex Sans' }} axisLine={false} tickLine={false} />
             {thresholds
               .filter((t) => t.v > lo && t.v < hi)
               .map((t) => (
-                <ReferenceLine key={t.g} y={t.v} stroke={CHART_COLORS.reference} strokeDasharray="3 3" label={{ value: t.g, position: 'right', fontSize: 10, fill: CHART_COLORS.axis }} />
+                <ReferenceLine key={t.g} y={t.v} stroke={CHART_COLORS.reference} strokeDasharray="3 3" label={{ value: t.g, position: 'right', fontSize: 11, fill: CHART_COLORS.axis }} />
               ))}
-            <ReferenceLine x={current * param.scale} stroke={CHART_COLORS.petrol} strokeDasharray="4 3" label={{ value: 'mevcut', position: 'top', fontSize: 10, fill: CHART_COLORS.petrol }} />
+            <ReferenceLine x={current * param.scale} stroke={CHART_COLORS.petrol} strokeDasharray="4 3" label={{ value: 'mevcut', position: 'top', fontSize: 11, fill: CHART_COLORS.petrol }} />
             <Tooltip
               contentStyle={tooltipStyle}
               labelFormatter={(x) => `${param.label}: ${formatNumber(Number(x), 1)} ${param.unit}`}

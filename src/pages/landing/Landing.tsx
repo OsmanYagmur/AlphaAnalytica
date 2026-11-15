@@ -1,5 +1,7 @@
-import { ArrowRight, ArrowUpRight, Download, Menu, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Download, FileText, Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+// Metodoloji belgesi docs/ altındaki tek kaynaktan paketlenir (R27)
+import methodologyPdf from '../../../docs/METODOLOJI.pdf?url'
 import modelScreen1x from '../../assets/screens/model-1440.webp'
 import modelScreen2x from '../../assets/screens/model-2880.webp'
 import portfoyScreen1x from '../../assets/screens/portfoy-1440.webp'
@@ -401,6 +403,13 @@ function SolutionSection() {
       <div className="mt-20">
         <SubHead>Mevcut yaklaşımdan farkı</SubHead>
         <Comparison />
+        <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+          Tüm formüller, parametreler ve demo senaryoları açık bir metodoloji belgesindedir.
+          <a href={methodologyPdf} download="AlphaAnalytica - Metodoloji.pdf" className="inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
+            <FileText size={15} aria-hidden="true" />
+            Metodolojiyi indir (PDF)
+          </a>
+        </p>
       </div>
     </Section>
   )
@@ -798,6 +807,9 @@ function Closing() {
                 {s.label}
               </button>
             ))}
+            <a href={methodologyPdf} download="AlphaAnalytica - Metodoloji.pdf" className="text-sm text-on-navy transition-colors hover:text-white">
+              Metodoloji (PDF)
+            </a>
           </nav>
         </Container>
         <Container className="flex flex-wrap justify-between gap-x-8 gap-y-2 pb-8 text-xs leading-relaxed text-on-navy-muted">

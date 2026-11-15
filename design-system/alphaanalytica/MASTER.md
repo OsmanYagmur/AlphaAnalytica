@@ -235,9 +235,9 @@ Before delivering any UI code, verify:
 
 ---
 
-## AlphaAnalytica uyarlamaları (ONAY BEKLİYOR)
+## AlphaAnalytica uyarlamaları (ONAYLANDI — R27)
 
-> Yukarıdaki bölümler skill veri setinin "Banking/Traditional Finance" önerisidir. Aşağıdaki maddeler repo kuralları (CLAUDE.md, SPEC.md R18/R21) ve ürün bağlamıyla çelişen noktaları ve önerilen kararları listeler. Onaylanana kadar mevcut belirteçler (`src/index.css`) geçerlidir; onaydan sonra bu bölüm yukarıdaki tabloların yerine geçer.
+> Yukarıdaki bölümler skill veri setinin "Banking/Traditional Finance" önerisidir. Aşağıdaki maddeler repo kuralları (CLAUDE.md, SPEC.md R18/R21) ve ürün bağlamıyla çelişen noktaları ve önerilen kararları listeler. Bu kararlar onaylanmış ve uygulanmıştır (SPEC.md R27); çelişki durumunda bu bölüm yukarıdaki tabloların yerine geçer. Güncel değerlerin tek kaynağı `src/index.css` belirteçleridir: soluk metin #636B78, form kenarlığı #7C8591, uyarı metni #8A5A0B (ikon #B7791F), grafik 3. seri #4F78B8; yazı ölçeği 12–68 px; hareket 120/180 ms ve `prefers-reduced-motion`.
 
 | Konu | Veri seti önerisi | Önerilen karar | Gerekçe |
 |---|---|---|---|
