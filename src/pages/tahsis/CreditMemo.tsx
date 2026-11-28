@@ -93,7 +93,7 @@ function Memo({ view }: { view: FirmView }) {
   const { firm, evaluation: ev, config, decision } = view
   const audit = useAppState((s) => s.audit[firm.id]) ?? []
   const months = firm.alternative.months
-  const dataAsOf = decision?.dataAsOf ?? months[months.length - 1]
+  const dataAsOf = decision?.dataAsOf ?? months[months.length - 1] ?? `${firm.fiscalYear}-12`
   const docNo = memoDocumentNo(firm)
   const t = ev.traditional
   const s = t.statement
@@ -177,9 +177,19 @@ function Memo({ view }: { view: FirmView }) {
           <table className="w-full self-start">
             <tbody>
               <ScoreRow label="Alternatif veri" score={ev.alternative.score} config={config} />
-              <ScoreRow label="Sektörel performans" score={ev.alternative.sp} config={config} sub />
-              <ScoreRow label="Sezon uyumu" score={ev.alternative.su} config={config} sub />
-              <ScoreRow label="Arındırılmış trend" score={ev.alternative.tr} config={config} sub />
+              {firm.imported ? (
+                <tr>
+                  <td colSpan={4} className="py-1.5 pl-3 text-xs text-muted">
+                    Alternatif veri bağlantısı yok; skor nötr değerde tutuldu.
+                  </td>
+                </tr>
+              ) : (
+                <>
+                  <ScoreRow label="Sektörel performans" score={ev.alternative.sp} config={config} sub />
+                  <ScoreRow label="Sezon uyumu" score={ev.alternative.su} config={config} sub />
+                  <ScoreRow label="Arındırılmış trend" score={ev.alternative.tr} config={config} sub />
+                </>
+              )}
             </tbody>
           </table>
         </div>
@@ -369,7 +379,7 @@ function Memo({ view }: { view: FirmView }) {
 
       {/* Baskıda bu bilgi her sayfanın alt kenarında yer alır (index.css @page) */}
       <footer className="mt-8 flex flex-wrap justify-between gap-x-6 gap-y-1 border-t border-line pt-3 text-xs leading-relaxed text-muted print:hidden">
-        <span>Demo verisi: firma ve tüm tutarlar hayalidir.</span>
+        <span>{firm.imported ? `Mizan ve beyanname dosyadan yüklendi (${firm.imported.mizanFile}).` : 'Demo verisi: firma ve tüm tutarlar hayalidir.'}</span>
         <span className="num">
           {docNo} · Model {view.modelVersion}
         </span>

@@ -42,7 +42,8 @@ function baseDecision(view: FirmView): Pick<Decision, 'firmId' | 'modelVersion' 
     modelVersion: view.modelVersion,
     decidedBy: USERS.tahsis.name,
     decidedAt: demoNowIso(),
-    dataAsOf: months[months.length - 1],
+    // Aylık verisi olmayan (dosyadan yüklenen) başvuruda veri dönemi mali yıl sonudur (R28)
+    dataAsOf: months[months.length - 1] ?? `${view.firm.fiscalYear}-12`,
     system: buildSystemView(view.evaluation),
     utilization: 0,
   }

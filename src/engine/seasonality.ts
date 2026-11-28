@@ -66,6 +66,8 @@ export interface SeasonalFitResult {
   meanAbsDeviation: number
   /** SU */
   score: number
+  /** Aylık ciro verisi yoksa false; SU nötr değerdir (R28). */
+  available: boolean
 }
 
 /** Sezon Uyumu (SU). */
@@ -85,9 +87,13 @@ export function computeSeasonalFit(
   const expected = windowMonthsList.map((m) => (annualRevenue / MONTHS_PER_YEAR) * indexFor(seasonIndex, m))
   const deviations = actual.map((a, i) => positiveBaseRatio(a, expected[i]) - 1)
   const meanAbsDeviation = deviations.length > 0 ? mean(deviations.map(Math.abs)) : 0
-  const score = SCORE_SCALE * Math.max(0, 1 - positiveBaseRatio(meanAbsDeviation, tolerance))
+  // Aylık ciro yoksa sezon uyumu ölçülemez: eksik veri nötr değere çekilir (R28)
+  const available = windowCount > 0
+  const score = available
+    ? SCORE_SCALE * Math.max(0, 1 - positiveBaseRatio(meanAbsDeviation, tolerance))
+    : config.alternative.coverage.neutralScore
 
-  return { months: windowMonthsList, actual, expected, deviations, annualRevenue, meanAbsDeviation, score }
+  return { months: windowMonthsList, actual, expected, deviations, annualRevenue, meanAbsDeviation, score, available }
 }
 
 /** Sezonsallıktan arındırılmış seri: SA_m = Gerçekleşen_m / S_m. */
@@ -110,6 +116,8 @@ export interface TrendResult {
   annualGrowth: number
   /** TR */
   score: number
+  /** En az iki aylık ciro yoksa false; TR nötr değerdir (R28). */
+  available: boolean
 }
 
 /** Arındırılmış Trend (TR). */
@@ -123,14 +131,16 @@ export function computeTrend(
   const windowCount = Math.min(windowMonths, revenue.length, months.length)
   const windowMonthsList = tail(months, windowCount)
   const adjusted = seasonallyAdjust(windowMonthsList, tail(revenue, windowCount), seasonIndex)
-  const { slope } = linearRegression(adjusted)
-  const level = mean(adjusted)
+  const available = windowCount >= 2
+  const { slope } = available ? linearRegression(adjusted) : { slope: 0 }
+  const level = available ? mean(adjusted) : 0
   const annualGrowth = level > 0 ? (slope * MONTHS_PER_YEAR) / level : 0
   return {
     months: windowMonthsList,
     adjusted,
     slope,
     annualGrowth,
-    score: normalize(annualGrowth, breakpoints),
+    score: available ? normalize(annualGrowth, breakpoints) : config.alternative.coverage.neutralScore,
+    available,
   }
 }

@@ -82,6 +82,7 @@ export function evaluateFirm(firm: FirmInput, config: ModelConfig): FirmEvaluati
       alternativeScore: alternative.score,
       indicatorScores,
       annualGrowth: alternative.trend.annualGrowth,
+      alternativeAvailable: alternative.availableCount > 0 || alternative.seasonalFit.available || alternative.trend.available,
     },
     config,
   )

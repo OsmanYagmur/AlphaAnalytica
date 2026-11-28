@@ -19,7 +19,7 @@ import {
   type FinancialProfile,
 } from './generators'
 import { KKB_PROFILES, buildKkbReport } from './kkb'
-import type { Firm, FirmSegment } from './types'
+import type { DemoFirm, FirmSegment } from './types'
 
 interface SeriesContext {
   rand: () => number
@@ -60,7 +60,7 @@ function segmentFromEmployees(employees: number): FirmSegment {
   return 'large'
 }
 
-function defineFirm(def: FirmDefinition): Firm {
+function defineFirm(def: FirmDefinition): DemoFirm {
   const rand = createRng(def.seed)
   const pattern = sectorPattern(def.sectorId, def.seasonProfile)
   const revenue = series(rand, def.revenueLevel, { noise: def.revenueNoise, pattern, digits: 2 })
@@ -117,7 +117,7 @@ const BASE: FinancialProfile = {
 
 const flat = (value: number) => () => value
 
-export const FIRMS: Firm[] = [
+export const FIRMS: DemoFirm[] = [
   // 1) Kırtasiye — zayıf bilanço, güçlü alternatif veri (demonun ana mesajı)
   defineFirm({
     id: 'defne-kirtasiye',
@@ -801,6 +801,6 @@ export const FIRMS: Firm[] = [
   }),
 ]
 
-export function getFirm(id: string): Firm | undefined {
+export function getFirm(id: string): DemoFirm | undefined {
   return FIRMS.find((f) => f.id === id)
 }

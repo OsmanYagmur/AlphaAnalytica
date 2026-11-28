@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { DATA_MONTHS, FIRMS, PENDING_FIRM_IDS, SEED_DECISIONS, getFirm, type Firm } from '../data'
+import { DATA_MONTHS, FIRMS, PENDING_FIRM_IDS, SEED_DECISIONS, getFirm, type DemoFirm } from '../data'
 import { deriveFinancialStatement } from './financials'
 import { evaluateFirm, evaluateFirmAsOf } from './evaluate'
 import { mizanDeviation } from './kkb'
@@ -21,7 +21,7 @@ import { gradeFromScore, gradeRank, isWorseGrade } from './rating'
 import { resolveSeasonProfile, computeSeasonalFit } from './seasonality'
 
 const cfg = DEFAULT_MODEL_CONFIG as ModelConfig
-const firm = (id: string): Firm => {
+const firm = (id: string): DemoFirm => {
   const f = getFirm(id)
   if (!f) throw new Error(`Firma yok: ${id}`)
   return f

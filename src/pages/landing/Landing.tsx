@@ -612,6 +612,31 @@ function DemoSection() {
           <ScenarioRow key={s.firmId} scenario={s} />
         ))}
         <li>
+          <button
+            type="button"
+            onClick={() => {
+              actions.login('tahsis')
+              navigate('/tahsis/yeni')
+            }}
+            className="group grid w-full items-center gap-x-8 gap-y-3 border-b border-line py-5 text-left transition-colors hover:bg-surface md:grid-cols-12 md:px-3"
+          >
+            <span className="md:col-span-6">
+              <span className="block text-xs text-muted">Tahsis Yöneticisi</span>
+              <span className="mt-1 block font-semibold text-navy">Kendi mizanınızı yükleyin</span>
+              <span className="mt-1 block text-sm leading-relaxed text-muted">
+                Mizanı (PDF, Excel veya CSV) ve kurumlar vergisi beyannamesini yükleyin; hesap kodları okunur, başvuru sektörün ölçütleriyle değerlendirilip kuyruğa eklenir.
+              </span>
+            </span>
+            <span className="text-sm md:col-span-5">
+              <span className="block text-ink">Dosyalar tarayıcıda okunur, sunucuya gönderilmez</span>
+              <span className="mt-0.5 block text-muted">Örnek mizan ve beyanname ekranda indirilebilir</span>
+            </span>
+            <span className="hidden justify-end text-faint transition-colors group-hover:text-navy md:col-span-1 md:flex">
+              <ArrowRight size={18} className="transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </button>
+        </li>
+        <li>
           <button type="button" onClick={openDemo} className="group grid w-full items-center gap-x-8 gap-y-3 border-b border-line py-5 text-left transition-colors hover:bg-surface md:grid-cols-12 md:px-3">
             <span className="md:col-span-6">
               <span className="block text-xs text-muted">Model Yöneticisi</span>

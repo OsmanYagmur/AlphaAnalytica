@@ -5,7 +5,7 @@
  */
 
 import { useSyncExternalStore } from 'react'
-import { DEFAULT_MARKET_INTEL, FIRMS, SEED_DECISIONS, getFirm, isValidMarketIntel, type MarketIntel, type SectorIntel, type SeedDecision } from '../data'
+import { DEFAULT_MARKET_INTEL, FIRMS, SEED_DECISIONS, getFirm, isValidMarketIntel, type Firm, type MarketIntel, type SectorIntel, type SeedDecision } from '../data'
 import { revisedCollateral, allocateProducts, type CreditTerms } from '../engine/collateral'
 import { evaluateFirmAsOf, type FirmEvaluation } from '../engine/evaluate'
 import { migrateModelConfig } from '../engine/migrate'
@@ -28,6 +28,7 @@ const KEYS = {
   draft: 'alphaanalytica:draft',
   marketIntel: 'alphaanalytica:marketIntel',
   dataVersion: 'alphaanalytica:dataVersion',
+  imported: 'alphaanalytica:importedFirms',
 } as const
 
 /**
@@ -195,7 +196,24 @@ export function createInitialState(): AppState {
     role: null,
     presentation: false,
     marketIntel: structuredClone(DEFAULT_MARKET_INTEL),
+    importedFirms: [],
   }
+}
+
+/** Kayıtlı yüklenen başvuruların asgari biçim kontrolü; bozuk kayıtlar atlanır. */
+function isValidImportedFirm(f: unknown): f is Firm {
+  if (!f || typeof f !== 'object') return false
+  const firm = f as Firm
+  return (
+    typeof firm.id === 'string' &&
+    typeof firm.name === 'string' &&
+    SECTOR_IDS.includes(firm.sectorId) &&
+    Array.isArray(firm.traditional?.trialBalance) &&
+    typeof firm.traditional?.taxReturn?.netSales === 'number' &&
+    Array.isArray(firm.alternative?.months) &&
+    Array.isArray(firm.alternative?.revenue) &&
+    !!firm.imported
+  )
 }
 
 function read<T>(key: string): T | null {
@@ -235,6 +253,8 @@ function loadState(): AppState {
   const ui = read<Pick<AppState, 'role' | 'presentation'>>(KEYS.ui)
   const draft = read<ModelConfig>(KEYS.draft)
   const marketIntel = read<MarketIntel>(KEYS.marketIntel)
+  const imported = read<unknown[]>(KEYS.imported)
+  const importedFirms = Array.isArray(imported) ? imported.filter(isValidImportedFirm) : []
   // Demo verisi değiştiyse eski kararlar yeni veriyle tutarsız olur: başlangıç kararlarına dön
   const sameData = read<string>(KEYS.dataVersion) === DATA_VERSION
   // Yeni alanlar eklenmeden önce kaydedilmiş sürümler: eksik alanlar v1.0'dan tamamlanır
@@ -245,10 +265,18 @@ function loadState(): AppState {
         modelLog: Array.isArray(model.modelLog) ? model.modelLog : initialModel().modelLog,
       }
     : initialModel()
+  const importedIds = new Set(importedFirms.map((f) => f.id))
+  // Demo verisi değiştiğinde yüklenen başvurular korunur; onların kararları ve geçmişi de korunur
+  const keepImported = <T,>(record: Record<string, T> | null): Record<string, T> =>
+    record ? Object.fromEntries(Object.entries(record).filter(([id]) => importedIds.has(id))) : {}
   return {
     ...modelSlice,
-    decisions: sameData && decisions && typeof decisions === 'object' ? decisions : initial.decisions,
-    audit: sameData && audit && typeof audit === 'object' ? audit : initial.audit,
+    decisions:
+      sameData && decisions && typeof decisions === 'object'
+        ? Object.fromEntries(Object.entries(decisions).filter(([id]) => importedIds.has(id) || !!getFirm(id)))
+        : { ...initial.decisions, ...keepImported(decisions) },
+    audit: sameData && audit && typeof audit === 'object' ? audit : { ...initial.audit, ...keepImported(audit) },
+    importedFirms,
     modelDraft: draft?.schemaVersion === MODEL_SCHEMA_VERSION ? migrateModelConfig(draft) : null,
     role: ui?.role ?? null,
     presentation: ui?.presentation ?? false,
@@ -264,6 +292,7 @@ function persist(state: AppState): void {
   write(KEYS.draft, state.modelDraft)
   write(KEYS.marketIntel, state.marketIntel)
   write(KEYS.dataVersion, DATA_VERSION)
+  write(KEYS.imported, state.importedFirms)
 }
 
 // ---------------------------------------------------------------------------
@@ -426,6 +455,25 @@ export const actions = {
   },
   appendModelLog(entry: AuditEntry): void {
     setState((s) => ({ ...s, modelLog: [...s.modelLog, entry] }))
+  },
+  /** Dosyadan yüklenen başvuruyu kuyruğa ekler (R28). */
+  addImportedFirm(firm: Firm, by: string, at = demoNowIso()): void {
+    const files = [firm.imported?.mizanFile, firm.imported?.kvbFile].filter(Boolean).join(', ')
+    setState((s) => ({
+      ...s,
+      importedFirms: [...s.importedFirms.filter((f) => f.id !== firm.id), firm],
+      audit: { ...s.audit, [firm.id]: [{ at, by, action: `Başvuru dosyadan yüklendi (${files})` }] },
+    }))
+  },
+  /** Yüklenen başvuruyu, kararı ve geçmişiyle birlikte siler. */
+  removeImportedFirm(firmId: string): void {
+    setState((s) => {
+      const decisions = { ...s.decisions }
+      const audit = { ...s.audit }
+      delete decisions[firmId]
+      delete audit[firmId]
+      return { ...s, importedFirms: s.importedFirms.filter((f) => f.id !== firmId), decisions, audit }
+    })
   },
   /** Gizli sıfırlama: kararlar ve model konfigürasyonu v1.0 başlangıç durumuna döner. */
   resetDemo(): void {

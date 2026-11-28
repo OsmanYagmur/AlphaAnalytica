@@ -1,6 +1,6 @@
 import type { CollateralTerms, CreditTerms, ProductAllocation } from '../engine/collateral'
 import type { CreditGrade, ModelConfig, ProductMix } from '../engine/modelConfig'
-import type { MarketIntel, RejectionReasonId } from '../data'
+import type { Firm, MarketIntel, RejectionReasonId } from '../data'
 
 export type Role = 'tahsis' | 'portfoy' | 'model'
 
@@ -79,4 +79,6 @@ export interface AppState {
   presentation: boolean
   /** Piyasa İstihbaratı (bilgi amaçlı; skoru etkilemez). Model Yöneticisi'nden düzenlenir. */
   marketIntel: MarketIntel
+  /** Mizan ve beyanname dosyasından yüklenen başvurular (R28). Yalnızca bu tarayıcıda tutulur. */
+  importedFirms: Firm[]
 }

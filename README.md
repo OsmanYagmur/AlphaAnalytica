@@ -82,6 +82,16 @@ Aktif model konfigürasyonu, model sürümleri, taslak ve tahsis kararları tara
 
 Önerilen 5–6 dakikalık sunum akışı için [METODOLOJI.md → Sunum akışı](METODOLOJI.md#12-sunum-akışı-56-dakika) bölümüne bakın.
 
+## Mizan ve beyanname yükleme (R28)
+
+Tahsis Yöneticisi → **Yeni başvuru yükle** ekranında bir firmanın mizanı (PDF, Excel .xlsx veya CSV) ve kurumlar vergisi beyannamesi (PDF) yüklenir; başvuru aynı motorla değerlendirilip kuyruğa eklenir. Dosyalar yalnızca tarayıcıda okunur. Denemek için hayali bir firmanın örnek dosyaları `public/ornekler/` altındadır; yeniden üretmek için:
+
+```bash
+python3 scripts/ornek_dosyalar.py
+```
+
+Okuma kuralları METODOLOJI.md Bölüm 17'dedir.
+
 ## Demo firmalarının mizanları (PDF)
 
 `docs/mizanlar/` klasöründe 16 firmanın 2025 mali yılı mizanı, bir muhasebe programı çıktısı biçiminde PDF olarak bulunur (`00_tum_firmalar_mizan_2025.pdf` hepsini bir arada içerir). Tutarlar kuruş hassasiyetindedir; borç/alacak hareket toplamları ve bakiyeleri kuruşu kuruşuna denktir; bankalar, krediler ve ihracatçılarda alıcı/satıcı hesapları muavin kırılımıyla gösterilir. Yeniden üretmek için:
@@ -128,6 +138,7 @@ src/
     factors.ts         "Skoru etkileyen faktörler", Güçlü/Orta/Zayıf etiketi
     impact.ts, sensitivity.ts   Etki simülasyonu, şelale, duyarlılık
     validation.ts, schema.ts, configDiff.ts   Doğrulama, JSON şeması, sürüm farkları
+  import/            Mizan ve beyanname okuyucuları (R28): PDF/Excel/CSV → hesap satırları → ana hesaplar
     *.test.ts          Birim testleri; engine.test.ts demo çıktıları ve senaryolar
   data/              16 hayali firma (14 KOBİ + 2 holding), başlangıç kararları, deterministik veri üreteçleri,
                      KKB risk raporları (kkb.ts, simülasyon), Piyasa İstihbaratı (marketIntel.ts, kaynaklı statik veri)

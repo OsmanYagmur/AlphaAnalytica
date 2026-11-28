@@ -63,6 +63,7 @@ describe('detectEarlyWarnings — izleme sinyalleri', () => {
   })
 
   it('alternatif veri bilançoyu teyit etmiyor (G − A ≥ 25) — oto galeri senaryosu', () => {
+    expect(detectEarlyWarnings({ ...clean, traditionalScore: 80, alternativeScore: 45, alternativeAvailable: false }, cfg).watch).toHaveLength(0)
     const r = detectEarlyWarnings({ ...clean, traditionalScore: 80, alternativeScore: 45 }, cfg)
     expect(r.watch.map((s) => s.id)).toEqual(['scoreDivergence'])
     expect(r.critical).toHaveLength(0)

@@ -1,7 +1,7 @@
-import { AlertTriangle, ChevronRight, Search } from 'lucide-react'
+import { AlertTriangle, ChevronRight, Search, Upload } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { AppShell } from '../../components/AppShell'
-import { Badge, Card, GradeBadge, ModelVersionTag, SortTh, StatusBadge, cx, inputClass } from '../../components/ui'
+import { Badge, Button, Card, GradeBadge, ModelVersionTag, SortTh, StatusBadge, cx, inputClass } from '../../components/ui'
 import { CREDIT_GRADES, SECTOR_IDS, type CreditGrade, type SectorId } from '../../engine/modelConfig'
 import { daysSince, formatDate, formatTL } from '../../lib/format'
 import { gradeRank } from '../../engine/rating'
@@ -105,7 +105,18 @@ export function Queue() {
   const pendingTotal = views.filter((v) => v.status === 'pending').reduce((acc, v) => acc + v.firm.requestedAmount, 0)
 
   return (
-    <AppShell role="tahsis" title="Başvuru Kuyruğu" actions={<ModelVersionTag version={version} />}>
+    <AppShell
+      role="tahsis"
+      title="Başvuru Kuyruğu"
+      actions={
+        <>
+          <Button size="sm" variant="primary" icon={<Upload size={14} />} onClick={() => navigate('/tahsis/yeni')}>
+            Yeni başvuru yükle
+          </Button>
+          <ModelVersionTag version={version} />
+        </>
+      }
+    >
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <div className="rounded-lg border border-line bg-surface px-4 py-3 shadow-card">
           <p className="label-caps">Bekleyen başvuru</p>
@@ -216,6 +227,7 @@ export function Queue() {
                           {v.firm.name}
                         </button>
                         {v.firm.segment === 'holding' && <Badge tone="navy">Holding</Badge>}
+                        {v.firm.imported && <Badge tone="accent">Dosyadan</Badge>}
                       </div>
                       <div className="num text-xs text-muted">
                         {v.firm.city} · VKN {v.firm.vkn}

@@ -351,7 +351,11 @@ export function PortfolioFirmDetail({ firmId }: { firmId: string }) {
         <div className="grid gap-4 xl:grid-cols-12">
           <div className="min-w-0 space-y-4 xl:col-span-8">
             <Card title="12 aylık skor trendi" subtitle="Her ay, o aya kadarki veriyle aktif modelden hesaplanır">
-              <ScoreTrendChart view={view} />
+              {view.firm.alternative.months.length > 0 ? (
+                <ScoreTrendChart view={view} />
+              ) : (
+                <p className="text-sm text-muted">Bu başvuru mizan ve beyanname dosyasından yüklendi; aylık veri olmadığı için skor trendi çizilemez.</p>
+              )}
             </Card>
             {d ? (
               <Comparison view={view} />

@@ -31,8 +31,28 @@ export interface Firm extends FirmInput {
   requestedAmount: number
   /** Başvuru tarihi (ISO, YYYY-MM-DD). */
   applicationDate: string
-  /** KKB risk raporu (simülasyon verisi). */
+  /** KKB risk raporu (simülasyon verisi). Dosyadan yüklenen başvurularda yoktur. */
+  kkb?: KkbReport
+  /** Yalnızca mizan ve beyanname dosyasından yüklenen başvurularda (R28). */
+  imported?: ImportInfo
+}
+
+/** Demo verisindeki firma: KKB raporu her zaman vardır. */
+export interface DemoFirm extends Firm {
   kkb: KkbReport
+}
+
+/** Dosyadan yüklenen başvurunun kaynağı (R28). */
+export interface ImportInfo {
+  mizanFile: string
+  kvbFile: string | null
+  /** Beyanname değerleri dosyadan mı okundu, elle mi girildi. */
+  kvbSource: 'file' | 'manual'
+  importedAt: string
+  /** Hesap satırı sayısı (alt hesaplar dahil) ve ana hesap sayısı. */
+  rowCount: number
+  accountCount: number
+  warnings: string[]
 }
 
 export type DecisionStatus = 'approved' | 'revisedApproved' | 'rejected'

@@ -52,8 +52,12 @@ export const ACCOUNT_GROUPS = {
   otherOperatingIncome: { ranges: [[640, 649]], side: 'credit' },
   /** 65 Diğer Faaliyetlerden Olağan Gider ve Zararlar */
   otherOperatingExpense: { ranges: [[650, 659]], side: 'debit' },
-  /** 66 Finansman Giderleri ve 780 Finansman Giderleri (7/A) */
-  financeExpense: { ranges: [[660, 661], [780, 780]], side: 'debit' },
+  /**
+   * 66 Finansman Giderleri ve 780 Finansman Giderleri (7/A). 781 Finansman
+   * Giderleri Yansıtma (alacak bakiyeli) 660'a aktarılan tutarı 780'den düşer;
+   * böylece 7/A kullanan mizanda gider iki kez sayılmaz (R28).
+   */
+  financeExpense: { ranges: [[660, 661], [780, 781]], side: 'debit' },
   /** 67 Olağandışı Gelir ve Kârlar */
   extraordinaryIncome: { ranges: [[670, 679]], side: 'credit' },
   /** 68 Olağandışı Gider ve Zararlar */

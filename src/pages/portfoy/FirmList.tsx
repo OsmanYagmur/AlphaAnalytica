@@ -114,6 +114,7 @@ export function PortfolioFirmList() {
                           {v.firm.name}
                         </button>
                         {v.firm.segment === 'holding' && <Badge tone="navy">Holding</Badge>}
+                        {v.firm.imported && <Badge tone="accent">Dosyadan</Badge>}
                         {hasEarlyWarning(v) && v.status !== 'pending' && (
                           <span title="Erken uyarı">
                             <span className="sr-only">Erken uyarı</span>

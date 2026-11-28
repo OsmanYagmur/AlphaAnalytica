@@ -1,4 +1,4 @@
-import { AlertOctagon, ArrowLeft, Eye, FileText, Info, RefreshCw } from 'lucide-react'
+import { AlertOctagon, ArrowLeft, Eye, FileText, Info, RefreshCw, Trash2, Upload } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { AppShell } from '../../components/AppShell'
 import { Gauge } from '../../components/Gauge'
@@ -8,6 +8,7 @@ import { Badge, Button, Card, GradeBadge, ModelVersionTag, StatusBadge, Tabs, cx
 import { formatDate, formatDateTime, formatNumber, formatPercent, formatTL } from '../../lib/format'
 import { SEGMENT_LABELS } from '../../data'
 import { navigate } from '../../lib/router'
+import { actions } from '../../store/appStore'
 import { useActiveVersion, useFirmView, type FirmView } from '../../store/evaluations'
 import { AlternativeTab } from './AlternativeTab'
 import { consumeAnalysisSkip } from './analysisSkip'
@@ -38,6 +39,7 @@ function TopStrip({ view }: { view: FirmView }) {
             <h2 className="text-lg font-semibold text-navy">{firm.name}</h2>
             <StatusBadge status={view.status} />
             {firm.segment === 'holding' && <Badge tone="navy">Holding</Badge>}
+            {firm.imported && <Badge tone="accent">Dosyadan yüklendi</Badge>}
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
             <span>{config.sectors[firm.sectorId].label}</span>
@@ -102,6 +104,60 @@ function TopStrip({ view }: { view: FirmView }) {
   )
 }
 
+/** Dosyadan yüklenen başvuruda alternatif veri yoktur (R28). */
+function NoAlternativeData({ sectorLabel }: { sectorLabel: string }) {
+  return (
+    <Card title="Alternatif veri" subtitle={`${sectorLabel} sektörüne özgü veriler`}>
+      <p className="text-sm text-ink">Bu başvuru mizan ve beyanname dosyasından yüklendi; alternatif veri bağlantısı yok.</p>
+      <p className="mt-2 text-13 text-muted">
+        Alternatif skor, veri kapsama kuralı gereği nötr değerde tutuldu: skoru ne yükseltir ne düşürür. Sektörün alternatif göstergeleri veri bağlantılarıyla eklendiğinde
+        değerlendirmeye girer.
+      </p>
+    </Card>
+  )
+}
+
+/** Dosyadan yüklenen başvurunun kaynağı ve silme (R28). */
+function ImportedNote({ view }: { view: FirmView }) {
+  const info = view.firm.imported!
+  const [confirming, setConfirming] = useState(false)
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-line bg-surface px-4 py-2.5 text-13 text-muted">
+      <span className="flex min-w-0 flex-1 basis-[20rem] items-start gap-2">
+        <Upload size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+        <span>
+          Dosyadan yüklendi: mizan <span className="text-ink">{info.mizanFile}</span> ({formatNumber(info.rowCount)} satır, {formatNumber(info.accountCount)} ana hesap)
+          {info.kvbFile ? (
+            <>
+              , beyanname <span className="text-ink">{info.kvbFile}</span>
+            </>
+          ) : (
+            ', beyanname değerleri elle girildi'
+          )}
+          . Alternatif veri ve KKB raporu yok. Kayıt yalnızca bu tarayıcıda tutulur.
+        </span>
+      </span>
+      {confirming ? (
+        <span className="flex items-center gap-2">
+          <Button size="sm" variant="danger" onClick={() => {
+            actions.removeImportedFirm(view.firm.id)
+            navigate('/tahsis')
+          }}>
+            Silmeyi onayla
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>
+            Vazgeç
+          </Button>
+        </span>
+      ) : (
+        <Button size="sm" variant="ghost" icon={<Trash2 size={14} />} onClick={() => setConfirming(true)}>
+          Başvuruyu sil
+        </Button>
+      )}
+    </div>
+  )
+}
+
 type TabId = 'traditional' | 'alternative' | 'kkb' | 'market'
 
 /** Adres çubuğundaki sekme adı (ör. /tahsis/firma/:id/kkb) → sekme. */
@@ -118,7 +174,7 @@ function EvaluationContent({ view, initialTab }: { view: FirmView; initialTab?: 
   }
   const activeVersion = useActiveVersion()
   const months = view.firm.alternative.months
-  const dataAsOf = view.decision?.dataAsOf ?? months[months.length - 1]
+  const dataAsOf = view.decision?.dataAsOf ?? months[months.length - 1] ?? `${view.firm.fiscalYear}-12`
 
   return (
     <div className="animate-fade-in space-y-4">
@@ -132,6 +188,7 @@ function EvaluationContent({ view, initialTab }: { view: FirmView; initialTab?: 
           </span>
         </div>
       )}
+      {view.firm.imported && <ImportedNote view={view} />}
       <TopStrip view={view} />
       <Factors firm={view.firm} evaluation={view.evaluation} config={view.config} />
       <div className="grid gap-4 xl:grid-cols-12">
@@ -147,7 +204,12 @@ function EvaluationContent({ view, initialTab }: { view: FirmView; initialTab?: 
             ]}
           />
           {tab === 'traditional' && <TraditionalTab firm={view.firm} evaluation={view.evaluation} config={view.config} />}
-          {tab === 'alternative' && <AlternativeTab firm={view.firm} evaluation={view.evaluation} config={view.config} dataAsOf={dataAsOf} />}
+          {tab === 'alternative' &&
+            (months.length > 0 ? (
+              <AlternativeTab firm={view.firm} evaluation={view.evaluation} config={view.config} dataAsOf={dataAsOf} />
+            ) : (
+              <NoAlternativeData sectorLabel={view.config.sectors[view.firm.sectorId].label} />
+            ))}
           {tab === 'kkb' && <KkbTab evaluation={view.evaluation} config={view.config} />}
           {tab === 'market' && <MarketIntelTab sectorId={view.firm.sectorId} sectorLabel={view.config.sectors[view.firm.sectorId].label} />}
         </div>

@@ -34,7 +34,10 @@ function buildView(s: AppState, firm: Firm): FirmView {
       decision,
       modelVersion: decision.modelVersion,
       config,
-      evaluation: evaluateFirmAsOf(firm, decision.dataAsOf, config),
+      // Aylık verisi olmayan (dosyadan yüklenen) başvurularda karar anı görüntüsü güncel veridir
+      evaluation: firm.alternative.months.includes(decision.dataAsOf)
+        ? evaluateFirmAsOf(firm, decision.dataAsOf, config)
+        : evaluateFirm(firm, config),
       current: evaluateFirm(firm, active),
     }
   }
@@ -43,16 +46,22 @@ function buildView(s: AppState, firm: Firm): FirmView {
   return { firm, status: 'pending', decision: null, modelVersion: s.activeVersion, config, evaluation, current: evaluation }
 }
 
-let cacheKey: [AppState['versions'], string, AppState['decisions']] | null = null
+let cacheKey: [AppState['versions'], string, AppState['decisions'], AppState['importedFirms']] | null = null
 let cache: FirmView[] = []
 
 /** Tüm firma görünümleri (bellekte önbellekli). */
 export function buildFirmViews(s: AppState): FirmView[] {
-  if (cacheKey && cacheKey[0] === s.versions && cacheKey[1] === s.activeVersion && cacheKey[2] === s.decisions) {
+  if (
+    cacheKey &&
+    cacheKey[0] === s.versions &&
+    cacheKey[1] === s.activeVersion &&
+    cacheKey[2] === s.decisions &&
+    cacheKey[3] === s.importedFirms
+  ) {
     return cache
   }
-  cache = FIRMS.map((f) => buildView(s, f))
-  cacheKey = [s.versions, s.activeVersion, s.decisions]
+  cache = [...FIRMS, ...s.importedFirms].map((f) => buildView(s, f))
+  cacheKey = [s.versions, s.activeVersion, s.decisions, s.importedFirms]
   return cache
 }
 

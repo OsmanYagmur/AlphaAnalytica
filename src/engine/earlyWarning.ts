@@ -29,6 +29,11 @@ export interface EarlyWarningInput {
   indicatorScores: Record<string, number | null>
   /** Arındırılmış yıllık ciro büyümesi (kesir). */
   annualGrowth: number
+  /**
+   * Alternatif veri hiç yoksa false (dosyadan yüklenen başvuru, R28): alternatif skor
+   * ölçüm değil nötr değerdir; "alternatif veri bilançoyu teyit etmiyor" sinyali üretilmez.
+   */
+  alternativeAvailable?: boolean
 }
 
 export interface CriticalSignal {
@@ -79,7 +84,11 @@ export function detectEarlyWarnings(input: EarlyWarningInput, config: ModelConfi
   if (w.negativeTrend.enabled && input.annualGrowth <= w.negativeTrend.maxAnnualGrowth) {
     watch.push({ id: 'negativeTrend', label: w.negativeTrend.label })
   }
-  if (w.scoreDivergence.enabled && input.traditionalScore - input.alternativeScore >= w.scoreDivergence.minGap) {
+  if (
+    w.scoreDivergence.enabled &&
+    input.alternativeAvailable !== false &&
+    input.traditionalScore - input.alternativeScore >= w.scoreDivergence.minGap
+  ) {
     watch.push({ id: 'scoreDivergence', label: w.scoreDivergence.label })
   }
 

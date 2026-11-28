@@ -134,6 +134,8 @@ SU          = 100 × max(0; 1 − ortalama|Sapma_m| / 0,5)       (son 12 ay)
 
 Kırtasiyenin eylül piki veya kış turizminin yaz düşüşü beklenen desenle uyumlu olduğu için risk olarak cezalandırılmaz.
 
+Aylık ciro verisi yoksa (dosyadan yüklenen başvuru, Bölüm 17) sezon uyumu ölçülemez; SU nötr değer (50) alır. TR için de en az iki aylık ciro gerekir; yoksa TR nötr değerdir.
+
 ### 4.3 Arındırılmış Trend (TR)
 
 ```
@@ -176,7 +178,7 @@ Ekranlarda skor bir ondalıkla **aşağı yuvarlanarak** gösterilir; böylece g
 |---|---|
 | Zayıflayan alternatif gösterge | Gösterge puanı ≤ 35 |
 | Arındırılmış ciro trendi negatif | Yıllık büyüme ≤ −%10 |
-| Alternatif veri bilançoyu teyit etmiyor | G − A ≥ 25 |
+| Alternatif veri bilançoyu teyit etmiyor | G − A ≥ 25 (alternatif verisi hiç olmayan başvuruda üretilmez; A ölçüm değil nötr değerdir) |
 
 **KKB kaynaklı sinyaller:** Diğer bankalardaki risklerden türetilir; her birinin not tavanı Model Yöneticisi'nde seçilir (tavan "Yok" ise izleme sinyalidir). Ekranlarda "KKB:" önekiyle gösterilir.
 
@@ -730,3 +732,25 @@ Model Yöneticisi → **Model Doğrulama** ekranı, bir kredi modelinin bankalar
 | KS | 0,427 | 0,353 | 0,379 |
 
 Gözlenen temerrüt oranı %3,91, ortalama PD %3,40. Kohortlar (gözlenen / ortalama PD / Gini S): 2023 %3,20 / %3,31 / 0,458 · 2024 %3,87 / %3,42 / 0,600 · 2025 %4,67 / %3,46 / 0,579 (2025'te makro koşullar nedeniyle gözlenen oran beklenenin üstündedir). Kalibrasyonda BBB "İzlenmeli" (gözlenen %2,70, beklenen %2,08), diğer notlar "Uygun"dur. PSI 0,011 (stabil). Alternatif ağırlık %30'a düşürüldüğünde Gini 0,554'ten 0,540'a, KS 0,427'den 0,410'a iner: bileşenler tek başına zayıf, birlikte daha güçlüdür.
+
+## 17. Dosyadan yüklenen başvurular (mizan ve beyanname)
+
+Tahsis Yöneticisi → Başvuru Kuyruğu → **Yeni başvuru yükle** (`#/tahsis/yeni`) ekranında bir firmanın mizanı ve kurumlar vergisi beyannamesi yüklenir; başvuru aynı motorla değerlendirilip kuyruğa eklenir. Dosyalar yalnızca tarayıcıda okunur, hiçbir sunucuya gönderilmez; yüklenen başvuru o tarayıcının yerel deposunda tutulur (Ctrl+Shift+R ile silinir).
+
+**Mizan (PDF, Excel .xlsx, CSV).**
+
+- Başlık satırında Borç, Alacak, Borç Bakiye, Alacak Bakiye sütunları aranır. PDF'te tutarlar başlıkların sağ kenarına göre sütunlara atanır (boş bakiye hücreleri bu sayede doğru okunur). İki satırlı başlıkta ikinci Borç/Alacak çifti bakiye sayılır; tek "Bakiye" sütunu varsa B/A göstergesi ya da işaret kullanılır. Başlık bulunamazsa satır sonundaki tutarlar sırayla okunur ve kullanıcı uyarılır.
+- Hesap kodunun ilk üç hanesi ana hesaptır (Tekdüzen Hesap Planı). 1–2 haneli grup satırları ve "toplam" satırları atlanır. Ana hesap satırı varsa o kullanılır, alt hesaplar yalnızca sayılır; yoksa en üst alt hesap düzeyindeki satırlar toplanır (aynı tutar iki kez sayılmaz).
+- Bakiye sütunu yoksa bakiye `Borç − Alacak` toplamından hesaplanır.
+- Kontroller: borç ve alacak bakiyeleri toplamı farkı %0,5'i aşarsa uyarı; 600–612 net satış yoksa veya mizan kapanış sonrasıysa (gelir tablosu hesapları kapatılmış) değerlendirme yapılmaz; varlık hesabı yoksa değerlendirme yapılmaz.
+- Başlıktan firma adı, VKN, dönem ve kapanış durumu okunur.
+- 7/A kullanan mizanda 780 Finansman Giderleri ile 781 Yansıtma hesabı birlikte bulunur; finansman gideri `660 + 661 + 780 − 781` olarak alınır, böylece 660'a aktarılan tutar iki kez sayılmaz.
+
+**Kurumlar vergisi beyannamesi (PDF).** Etiketlere göre okunur: Kurumlar Vergisi Matrahı (bulunamazsa mali zarar veya ticari bilanço zararı eksi işaretle), Hesaplanan Kurumlar Vergisi (motordaki "ödenen vergi"), Ticari Bilanço Kârı/Zararı ve gelir tablosundaki Net Satışlar. Net satışlar satırında önceki ve cari dönem birlikteyse mizan net satışına en yakın değer seçilir. Değerler ekranda gösterilir ve düzeltilebilir; beyanname yüklenmezse elle girilir.
+
+**Mizanda olmayan bilgiler.** Dönem amortisman gideri mizanda 796 hesabı (7/B) varsa oradan önerilir, yoksa kullanıcı girer (bilinmiyorsa 0; FAVÖK ihtiyatlı hesaplanır). Önümüzdeki 12 aydaki kredi anaparası 303 Uzun Vadeli Kredilerin Anapara Taksitleri ve Faizleri bakiyesinden önerilir. Karşılıksız çek ve vergi/SGK borcu kayıtları işaretlenir.
+
+**Değerlendirme.** Yüklenen başvuruda alternatif veri ve KKB raporu yoktur. Veri kapsama düzeltmesiyle `c = 0` olur ve `A = 50` (nötr): alternatif skor nihai skoru ne yükseltir ne düşürür. KKB adımları atlanır (limitte diğer banka düşümü yoktur, K3 beyan edilen anaparayla hesaplanır). Geleneksel skor, nakit dönüşüm süresinin sektör medyanına göre puanlanması, SRK ve sektörel ürün kırılımı seçilen sektöre göre uygulanır. Karar verilirse veri dönemi mali yıl sonu kabul edilir.
+
+**Örnek dosyalar.** `public/ornekler/` altında hayali bir firmanın (Yeşilvadi Yapı Market Ltd. Şti.) alt hesaplı Excel mizanı ve beyanname özeti bulunur (`scripts/ornek_dosyalar.py`). Belgeler resmî GİB çıktısı değildir; üzerlerinde "örnek belge · hayali firma" yazar. Testler (`src/import/import.test.ts`) `docs/mizanlar/` altındaki 16 PDF mizanın demo verisiyle kuruşu kuruşuna aynı okunduğunu ve örnek dosyaların uçtan uca değerlendirildiğini doğrular.
+

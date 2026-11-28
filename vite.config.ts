@@ -19,6 +19,9 @@ function siteUrlPlugin(): Plugin {
   }
 }
 
+/** Tembel yüklenen dosya okuma kütüphaneleri ve bağımlılıkları. */
+const LAZY_LIBRARIES = /node_modules\/(pdfjs-dist|read-excel-file|fflate|saxen|unzipper-esm|worker-f)\//
+
 // https://vite.dev/config/
 export default defineConfig({
   // Göreli yollar: dist/ herhangi bir alt klasörden sunulabilir
@@ -31,7 +34,9 @@ export default defineConfig({
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
-        manualChunks: (id: string) => (id.includes('node_modules') && !id.includes('@vercel/analytics') ? 'vendor' : undefined),
+        // PDF ve Excel okuyucuları (R28) yalnızca "Yeni başvuru" ekranında yüklenir; ortak pakete girmez
+        manualChunks: (id: string) =>
+          id.includes('node_modules') && !id.includes('@vercel/analytics') && !LAZY_LIBRARIES.test(id) ? 'vendor' : undefined,
       },
     },
   },
