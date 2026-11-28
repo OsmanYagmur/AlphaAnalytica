@@ -5,8 +5,8 @@ import { Badge, Button, Card, DataRow, Field, cx, inputClass } from '../../compo
 import { FISCAL_YEAR, SEGMENT_LABELS } from '../../data'
 import { deriveFinancialStatement } from '../../engine/financials'
 import { SECTOR_IDS, type SectorId } from '../../engine/modelConfig'
-import { buildImportedFirm, mizanNetSales, segmentFromEmployees, suggestSupplement } from '../../import/buildFirm'
-import { KVB_FIELD_LABELS, parseKvbLines, type ParsedKvb } from '../../import/kvb'
+import { buildImportedFirm, mizanNetSales, resolveTrialBalance, segmentFromEmployees, suggestSupplement } from '../../import/buildFirm'
+import { KVB_FIELD_LABELS, parseKvbLines, returnKindLabel, type ParsedKvb } from '../../import/kvb'
 import { parseMizanPdf, parseMizanTable, type ParsedMizan } from '../../import/mizan'
 import { decodeText, fileKind, parseCsv, readPdfLines, readXlsxRows } from '../../import/readers'
 import { parseAmount } from '../../import/text'
@@ -158,7 +158,11 @@ interface FormState {
   taxPaid: number | null
   bouncedCheque: boolean
   taxOrSgkDebt: boolean
+  /** Mizanın kapsadığı ay sayısı (R29). */
+  periodMonths: number
 }
+
+const PERIOD_OPTIONS = [3, 6, 9, 12] as const
 
 const EMPTY_FORM: FormState = {
   name: '',
@@ -176,6 +180,7 @@ const EMPTY_FORM: FormState = {
   taxPaid: null,
   bouncedCheque: false,
   taxOrSgkDebt: false,
+  periodMonths: 12,
 }
 
 export function NewApplication() {
@@ -204,6 +209,7 @@ export function NewApplication() {
         name: f.name || result.meta.firmName || '',
         vkn: f.vkn || result.meta.vkn || '',
         fiscalYear: result.meta.fiscalYear ? String(result.meta.fiscalYear) : f.fiscalYear,
+        periodMonths: result.meta.periodMonths ?? f.periodMonths,
         depreciation: f.depreciation ?? sup.depreciation,
         annualDebtService: sup.annualDebtService,
       }))
@@ -214,7 +220,7 @@ export function NewApplication() {
 
   const onKvbFile = async (file: File) => {
     if (fileKind(file) !== 'pdf') {
-      setKvb({ status: 'error', fileName: file.name, message: 'Beyanname için PDF yükleyin (e-beyanname çıktısı).' })
+      setKvb({ status: 'error', fileName: file.name, message: 'Beyanname için PDF yükleyin (kurumlar veya geçici vergi e-beyanname çıktısı).' })
       return
     }
     setKvb({ status: 'reading', fileName: file.name })
@@ -230,16 +236,29 @@ export function NewApplication() {
         taxPaid: result.values.taxPaid ?? f.taxPaid,
         name: f.name || result.meta.firmName || '',
         vkn: f.vkn || result.meta.vkn || '',
+        // Mizan dönemi okunamadıysa beyannamenin dönemi kullanılır
+        periodMonths: parsedMizan?.meta.periodMonths ?? result.periodMonths ?? f.periodMonths,
       }))
     } catch (e) {
       setKvb({ status: 'error', fileName: file.name, message: e instanceof Error ? e.message : 'Dosya okunamadı.' })
     }
   }
 
+  const parsedKvb = kvb.status === 'done' ? kvb.result : null
+  // Gelir tablosu kapatılmış mizanda gelir tablosu beyanname ekinden kurulur (R29)
+  const resolved = useMemo(() => (parsedMizan ? resolveTrialBalance(parsedMizan, parsedKvb) : null), [parsedMizan, parsedKvb])
   const statement = useMemo(
-    () => (parsedMizan ? deriveFinancialStatement(parsedMizan.lines, { depreciation: form.depreciation ?? 0, annualDebtService: form.annualDebtService ?? 0 }) : null),
-    [parsedMizan, form.depreciation, form.annualDebtService],
+    () =>
+      resolved
+        ? deriveFinancialStatement(resolved.lines, {
+            depreciation: form.depreciation ?? 0,
+            annualDebtService: form.annualDebtService ?? 0,
+            periodMonths: form.periodMonths,
+          })
+        : null,
+    [resolved, form.depreciation, form.annualDebtService, form.periodMonths],
   )
+  const interim = form.periodMonths < 12
 
   // Doğrulama
   const year = Number(form.foundedYear)
@@ -263,13 +282,16 @@ export function NewApplication() {
   const blocking = [
     ...(mizan.status !== 'done' ? ['Mizan dosyasını yükleyin.'] : []),
     ...(parsedMizan?.errors ?? []),
+    ...(resolved?.errors ?? []),
     ...Object.values(fieldErrors),
   ]
-  const salesGap = statement && form.netSales ? Math.abs(statement.netSales - form.netSales) / form.netSales : null
+  const salesGap = statement && form.netSales ? Math.abs(statement.periodNetSales - form.netSales) / form.netSales : null
+  const allErrors = [...(parsedMizan?.errors ?? []), ...(resolved?.errors ?? [])]
+  const allWarnings = [...(parsedMizan?.warnings ?? []), ...(resolved?.warnings ?? []), ...(parsedKvb?.warnings ?? [])]
 
   const submit = () => {
     setSubmitted(true)
-    if (blocking.length > 0 || !parsedMizan || !form.sectorId) return
+    if (blocking.length > 0 || !parsedMizan || !resolved || !form.sectorId) return
     const id = `yuklenen-${Date.now().toString(36)}`
     const firm = buildImportedFirm(
       id,
@@ -286,8 +308,9 @@ export function NewApplication() {
         annualDebtService: form.annualDebtService!,
         bouncedCheque: form.bouncedCheque,
         taxOrSgkDebt: form.taxOrSgkDebt,
+        periodMonths: form.periodMonths,
       },
-      parsedMizan.lines,
+      resolved.lines,
       { netSales: form.netSales!, taxBase: form.taxBase!, taxPaid: form.taxPaid! },
       {
         mizanFile: mizan.status === 'done' ? mizan.fileName : '',
@@ -296,7 +319,11 @@ export function NewApplication() {
         importedAt: demoNowIso(),
         rowCount: parsedMizan.rowCount,
         accountCount: parsedMizan.lines.length,
-        warnings: [...parsedMizan.warnings, ...(kvb.status === 'done' ? kvb.result.warnings : [])],
+        warnings: allWarnings,
+        periodLabel: parsedMizan.meta.periodLabel,
+        periodMonths: form.periodMonths,
+        incomeSource: resolved.incomeSource,
+        returnLabel: parsedKvb ? returnKindLabel(parsedKvb) : undefined,
       },
     )
     actions.addImportedFirm(firm, USERS.tahsis.name)
@@ -321,7 +348,7 @@ export function NewApplication() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-3xl space-y-1.5 text-sm text-ink">
               <p>
-                Firmanın <strong>mizanını</strong> ve <strong>kurumlar vergisi beyannamesini</strong> yükleyin. Hesap kodları okunur, alt hesaplar ana hesaplara toplanır ve başvuru
+                Firmanın <strong>mizanını</strong> ve aynı döneme ait <strong>kurumlar veya geçici vergi beyannamesini</strong> yükleyin. Hesap kodları okunur, alt hesaplar ana hesaplara toplanır ve başvuru
                 sektörün ölçütleriyle değerlendirilip kuyruğa eklenir.
               </p>
               <p className="flex items-start gap-1.5 text-13 text-muted">
@@ -347,7 +374,7 @@ export function NewApplication() {
             id="mizan-dosyasi"
             title="Mizan"
             accept=".pdf,.xlsx,.xlsm,.csv,.txt,application/pdf"
-            formats="PDF, Excel (.xlsx) veya CSV · kapanış öncesi (geçici) mizan"
+            formats="PDF, Excel (.xlsx) veya CSV · yıllık veya ara dönem"
             state={mizan}
             onFile={onMizanFile}
             summary={
@@ -369,7 +396,12 @@ export function NewApplication() {
                     ) : (
                       <Badge tone="warning">Denklik farkı {formatPercent(parsedMizan.imbalanceRatio, 2)}</Badge>
                     )}
-                    {parsedMizan.meta.fiscalYear && <span className="ml-2">Dönem: {parsedMizan.meta.fiscalYear}</span>}
+                    {(parsedMizan.meta.periodLabel || parsedMizan.meta.fiscalYear) && (
+                      <span className="ml-2">
+                        Dönem: {parsedMizan.meta.periodLabel ?? parsedMizan.meta.fiscalYear}
+                        {parsedMizan.meta.periodMonths && parsedMizan.meta.periodMonths < 12 ? ` (${parsedMizan.meta.periodMonths} ay)` : ''}
+                      </span>
+                    )}
                   </p>
                 </div>
               )
@@ -377,9 +409,9 @@ export function NewApplication() {
           />
           <DropZone
             id="beyanname-dosyasi"
-            title="Kurumlar vergisi beyannamesi"
+            title="Kurumlar veya geçici vergi beyannamesi"
             accept=".pdf,application/pdf"
-            formats="PDF (e-beyanname çıktısı)"
+            formats="PDF (e-beyanname çıktısı) · mizanla aynı dönem"
             optional
             state={kvb}
             onFile={onKvbFile}
@@ -388,22 +420,24 @@ export function NewApplication() {
                 <p className="mt-1 text-muted">
                   {Object.keys(kvb.result.values).length === 0
                     ? 'Beyanname alanları bulunamadı; değerleri aşağıya elle girin.'
-                    : `${Object.keys(kvb.result.values).length} alan okundu. Değerleri aşağıda kontrol edin.`}
+                    : `${returnKindLabel(kvb.result)}${kvb.result.meta.fiscalYear ? ` (${kvb.result.meta.fiscalYear})` : ''}: ${Object.keys(kvb.result.values).length} alan${
+                        Object.keys(kvb.result.income).length > 0 ? ' ve gelir tablosu' : ''
+                      } okundu. Değerleri aşağıda kontrol edin.`}
                 </p>
               )
             }
           />
         </div>
 
-        {parsedMizan && (parsedMizan.errors.length > 0 || parsedMizan.warnings.length > 0 || (kvb.status === 'done' && kvb.result.warnings.length > 0)) && (
+        {parsedMizan && (allErrors.length > 0 || allWarnings.length > 0) && (
           <div className="space-y-2">
-            {parsedMizan.errors.map((m) => (
+            {allErrors.map((m) => (
               <p key={m} className="flex items-start gap-2 rounded-md border border-negative-line bg-negative-soft px-4 py-2.5 text-13 text-negative">
                 <AlertOctagon size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
                 {m}
               </p>
             ))}
-            {[...parsedMizan.warnings, ...(kvb.status === 'done' ? kvb.result.warnings : [])].map((m) => (
+            {allWarnings.map((m) => (
               <p key={m} className="rounded-md border border-warning-line bg-warning-soft px-4 py-2.5 text-13 text-warning">
                 {m}
               </p>
@@ -416,7 +450,9 @@ export function NewApplication() {
             <div className="min-w-0 space-y-4 xl:col-span-7">
               <Card
                 title="Mizandan okunanlar"
-                subtitle={`${parsedMizan.source === 'pdf' ? 'PDF' : parsedMizan.source === 'xlsx' ? 'Excel' : 'CSV'} · ${formatNumber(parsedMizan.lines.length)} ana hesap`}
+                subtitle={`${parsedMizan.source === 'pdf' ? 'PDF' : parsedMizan.source === 'xlsx' ? 'Excel' : 'CSV'} · ${formatNumber(parsedMizan.lines.length)} ana hesap${
+                  resolved?.incomeSource === 'return' ? ' · gelir tablosu beyanname ekinden' : resolved?.incomeSource === 'movements' ? ' · gelir tablosu hareket toplamlarından' : ''
+                }${interim ? ` · gelir tablosu ${form.periodMonths} aydan yıllığa çevrildi` : ''}`}
                 actions={
                   <Button size="sm" variant="ghost" icon={<FileSpreadsheet size={14} />} onClick={() => setShowAccounts((s) => !s)} aria-expanded={showAccounts}>
                     {showAccounts ? 'Hesapları gizle' : 'Hesapları göster'}
@@ -425,11 +461,16 @@ export function NewApplication() {
               >
                 <dl className="grid gap-x-8 sm:grid-cols-2">
                   <div>
-                    <DataRow label="Net satışlar" value={formatTLPrecise(statement.netSales)} />
-                    <DataRow label="Satışların maliyeti" value={formatTLPrecise(statement.costOfSales)} />
-                    <DataRow label="Faaliyet giderleri" value={formatTLPrecise(statement.operatingExpenses)} />
-                    <DataRow label="Finansman giderleri" value={formatTLPrecise(statement.financeExpense)} />
-                    <DataRow label="Dönem net kârı" value={<span className={statement.netProfit < 0 ? 'text-negative' : ''}>{formatTLPrecise(statement.netProfit)}</span>} strong />
+                    {interim && <DataRow label={`Net satışlar (${form.periodMonths} ay)`} value={formatTLPrecise(statement.periodNetSales)} />}
+                    <DataRow label={interim ? 'Net satışlar (yıllık)' : 'Net satışlar'} value={formatTLPrecise(statement.netSales)} />
+                    <DataRow label={interim ? 'Satışların maliyeti (yıllık)' : 'Satışların maliyeti'} value={formatTLPrecise(statement.costOfSales)} />
+                    <DataRow label={interim ? 'Faaliyet giderleri (yıllık)' : 'Faaliyet giderleri'} value={formatTLPrecise(statement.operatingExpenses)} />
+                    <DataRow label={interim ? 'Finansman giderleri (yıllık)' : 'Finansman giderleri'} value={formatTLPrecise(statement.financeExpense)} />
+                    <DataRow
+                      label={interim ? 'Dönem net kârı (yıllık)' : 'Dönem net kârı'}
+                      value={<span className={statement.netProfit < 0 ? 'text-negative' : ''}>{formatTLPrecise(statement.netProfit)}</span>}
+                      strong
+                    />
                   </div>
                   <div>
                     <DataRow label="Dönen varlıklar" value={formatTLPrecise(statement.currentAssets)} />
@@ -451,7 +492,7 @@ export function NewApplication() {
                         </tr>
                       </thead>
                       <tbody>
-                        {parsedMizan.lines.map((l) => (
+                        {(resolved?.lines ?? parsedMizan.lines).map((l) => (
                           <tr key={l.code} className="border-b border-line last:border-b-0">
                             <td className="num py-1.5 pr-3">{l.code}</td>
                             <td className="py-1.5 pr-3">{l.name}</td>
@@ -476,12 +517,20 @@ export function NewApplication() {
 
               <Card
                 title="Beyanname bilgileri"
-                subtitle={kvb.status === 'done' ? `${kvb.fileName} dosyasından okundu; gerekirse düzeltin` : 'Beyanname yüklenmediyse değerleri elle girin'}
+                subtitle={
+                  kvb.status === 'done'
+                    ? `${returnKindLabel(kvb.result)} · ${kvb.fileName} dosyasından okundu; gerekirse düzeltin`
+                    : 'Beyanname yüklenmediyse mizanla aynı döneme ait değerleri elle girin'
+                }
                 actions={
-                  salesGap !== null && (
-                    <Badge tone={salesGap <= 0.02 ? 'positive' : salesGap <= 0.1 ? 'warning' : 'negative'}>
-                      Mizan farkı {formatPercent(salesGap, 1)}
-                    </Badge>
+                  resolved?.incomeSource === 'return' ? (
+                    <Badge tone="neutral">Satışlar beyannameden</Badge>
+                  ) : (
+                    salesGap !== null && (
+                      <Badge tone={salesGap <= 0.02 ? 'positive' : salesGap <= 0.1 ? 'warning' : 'negative'}>
+                        Mizan farkı {formatPercent(salesGap, 1)}
+                      </Badge>
+                    )
                   )
                 }
               >
@@ -534,9 +583,20 @@ export function NewApplication() {
                   <Field label="Mali yıl" error={err('fiscalYear')}>
                     <input className={cx(inputClass, 'num')} inputMode="numeric" value={form.fiscalYear} onChange={(e) => set('fiscalYear', e.target.value.replace(/\D/g, '').slice(0, 4))} />
                   </Field>
-                  <Field label="Talep tutarı" error={err('requestedAmount')}>
-                    <AmountInput ariaLabel="Talep tutarı" value={form.requestedAmount} onChange={(v) => set('requestedAmount', v)} invalid={!!err('requestedAmount')} />
+                  <Field label="Mizan dönemi" hint={interim ? 'Gelir tablosu 12 aya ölçeklenir; bilanço değişmez.' : undefined}>
+                    <select className={inputClass} value={form.periodMonths} onChange={(e) => set('periodMonths', Number(e.target.value))}>
+                      {PERIOD_OPTIONS.map((m) => (
+                        <option key={m} value={m}>
+                          {m === 12 ? 'Yıllık (12 ay)' : `Ara dönem (${m} ay)`}
+                        </option>
+                      ))}
+                    </select>
                   </Field>
+                  <div className="sm:col-span-2">
+                    <Field label="Talep tutarı" error={err('requestedAmount')}>
+                      <AmountInput ariaLabel="Talep tutarı" value={form.requestedAmount} onChange={(v) => set('requestedAmount', v)} invalid={!!err('requestedAmount')} />
+                    </Field>
+                  </div>
                 </div>
               </Card>
 
@@ -573,7 +633,7 @@ export function NewApplication() {
               <Card>
                 <p className="text-13 text-muted">
                   Bu başvuruda alternatif veri ve KKB risk raporu yoktur. Değerlendirme mizan, beyanname ve sektör ölçütleriyle yapılır; alternatif skor veri kapsama kuralı gereği
-                  nötr değerde tutulur, KKB adımları atlanır.
+                  nötr değerde tutulur, KKB adımları atlanır.{interim && ' Ara dönem mizanında oranlar ve limit yıllıklandırılmış gelir tablosuyla hesaplanır.'}
                 </p>
                 {submitted && blocking.length > 0 && (
                   <ul className="mt-3 list-disc space-y-0.5 pl-5 text-13 text-negative">

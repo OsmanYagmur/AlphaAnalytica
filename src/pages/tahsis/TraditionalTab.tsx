@@ -82,17 +82,27 @@ function TrialBalanceTable({ firm }: { firm: Firm }) {
   )
 }
 
+/** Dosyadan yüklenen başvuruda gelir tablosunun kaynağı (R29). */
+const INCOME_SOURCE_TEXT = {
+  mizan: 'gelir tablosu mizandan',
+  return: 'gelir tablosu beyanname ekinden',
+  movements: 'gelir tablosu hareket toplamlarından (yaklaşık)',
+} as const
+
 export function TraditionalTab({ firm, evaluation, config }: { firm: Firm; evaluation: FirmEvaluation; config: ModelConfig }) {
   const t = evaluation.traditional
   const s = t.statement
   const kvb = firm.traditional.taxReturn
-  const salesGap = kvb.netSales > 0 ? (s.netSales - kvb.netSales) / kvb.netSales : 0
+  // Beyanname mizanla aynı dönemi kapsar: ara dönemde yıllıklandırılmamış dönem satışıyla karşılaştırılır (R29)
+  const salesGap = kvb.netSales > 0 ? (s.periodNetSales - kvb.netSales) / kvb.netSales : 0
   const consistency = strengthLabel(t.categories.consistency.score, config)
+  const interim = s.periodMonths < 12
+  const returnLabel = firm.imported?.returnLabel ?? 'Kurumlar Vergisi Beyannamesi'
 
   return (
     <div className="space-y-4">
       <div className="grid gap-4 2xl:grid-cols-3">
-        <Card title="Geleneksel analiz alt kategorileri" subtitle={`Mizan ve ${firm.fiscalYear} Kurumlar Vergisi Beyannamesi`}>
+        <Card title="Geleneksel analiz alt kategorileri" subtitle={`Mizan ve ${firm.fiscalYear} ${returnLabel}`}>
           <div className="mb-4 flex items-baseline justify-between border-b border-line pb-3">
             <span className="text-sm text-muted">Geleneksel skor</span>
             <span className="num text-xl font-semibold text-navy">{formatScore(t.score)}</span>
@@ -107,23 +117,23 @@ export function TraditionalTab({ firm, evaluation, config }: { firm: Firm; evalu
 
         <Card
           title="Beyanname karşılaştırması"
-          subtitle={`Mizan ↔ Kurumlar Vergisi Beyannamesi (${firm.fiscalYear})`}
+          subtitle={`Mizan ↔ ${returnLabel} (${firm.fiscalYear})`}
           actions={<Badge tone={consistency === 'Güçlü' ? 'positive' : consistency === 'Orta' ? 'warning' : 'negative'}>{consistency === 'Güçlü' ? 'Tutarlı' : 'Sapma var'}</Badge>}
         >
           <dl>
-            <DataRow label="Mizan net satış" value={formatTL(s.netSales)} />
-            <DataRow label="KVB net satış" value={formatTL(kvb.netSales)} />
-            <DataRow label="Fark" value={`${formatTL(s.netSales - kvb.netSales)} (${formatSignedPercent(salesGap)})`} strong />
-            <DataRow label="KVB matrahı" value={<span className={kvb.taxBase < 0 ? 'text-negative' : ''}>{formatTL(kvb.taxBase)}</span>} />
-            <DataRow label="Ödenen vergi" value={formatTL(kvb.taxPaid)} />
+            <DataRow label={interim ? `Mizan net satış (${s.periodMonths} ay)` : 'Mizan net satış'} value={formatTL(s.periodNetSales)} />
+            <DataRow label={firm.imported ? 'Beyanname net satış' : 'KVB net satış'} value={formatTL(kvb.netSales)} />
+            <DataRow label="Fark" value={`${formatTL(s.periodNetSales - kvb.netSales)} (${formatSignedPercent(salesGap)})`} strong />
+            <DataRow label={firm.imported ? 'Vergi matrahı' : 'KVB matrahı'} value={<span className={kvb.taxBase < 0 ? 'text-negative' : ''}>{formatTL(kvb.taxBase)}</span>} />
+            <DataRow label={firm.imported ? 'Hesaplanan vergi' : 'Ödenen vergi'} value={formatTL(kvb.taxPaid)} />
           </dl>
         </Card>
 
         <Card title="Temel finansal büyüklükler">
           <dl>
-            <DataRow label="Net satışlar" value={formatTL(s.netSales)} />
-            <DataRow label="FAVÖK" value={formatTL(s.ebitda)} />
-            <DataRow label="Net dönem kârı" value={formatTL(s.netProfit)} />
+            <DataRow label={interim ? 'Net satışlar (yıllık)' : 'Net satışlar'} value={formatTL(s.netSales)} />
+            <DataRow label={interim ? 'FAVÖK (yıllık)' : 'FAVÖK'} value={formatTL(s.ebitda)} />
+            <DataRow label={interim ? 'Net dönem kârı (yıllık)' : 'Net dönem kârı'} value={formatTL(s.netProfit)} />
             <DataRow label="Toplam aktifler" value={formatTL(s.totalAssets)} />
             <DataRow label="Özkaynaklar" value={formatTL(s.equity)} />
             <DataRow label="Finansal borçlar" value={formatTL(s.financialDebt)} />
@@ -132,7 +142,14 @@ export function TraditionalTab({ firm, evaluation, config }: { firm: Firm; evalu
         </Card>
       </div>
 
-      <Card title="Mizan" subtitle={`01.01–31.12.${firm.fiscalYear} · kapanış öncesi · Tekdüzen Hesap Planı`}>
+      <Card
+        title="Mizan"
+        subtitle={
+          firm.imported
+            ? `${firm.imported.periodLabel ?? firm.fiscalYear} · ${INCOME_SOURCE_TEXT[firm.imported.incomeSource ?? 'mizan']} · Tekdüzen Hesap Planı`
+            : `01.01–31.12.${firm.fiscalYear} · kapanış öncesi · Tekdüzen Hesap Planı`
+        }
+      >
         <TrialBalanceTable firm={firm} />
       </Card>
     </div>

@@ -53,6 +53,14 @@ export interface ImportInfo {
   rowCount: number
   accountCount: number
   warnings: string[]
+  /** Mizan dönemi metni, ör. "01.01.2026 – 30.09.2026" (R29). */
+  periodLabel?: string
+  /** Mizanın kapsadığı ay sayısı; 12'den azsa gelir tablosu yıllıklandırılır (R29). */
+  periodMonths?: number
+  /** Gelir tablosunun kaynağı: mizan, beyanname eki veya kapatılmış hesapların hareket toplamları (R29). */
+  incomeSource?: 'mizan' | 'return' | 'movements'
+  /** Beyanname türü, ör. "Geçici vergi beyannamesi · 3. dönem" (R29). */
+  returnLabel?: string
 }
 
 export type DecisionStatus = 'approved' | 'revisedApproved' | 'rejected'

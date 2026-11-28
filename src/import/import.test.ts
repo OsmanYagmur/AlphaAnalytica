@@ -3,10 +3,10 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { FIRMS } from '../data'
 import { evaluateFirm } from '../engine/evaluate'
-import { deriveFinancialStatement } from '../engine/financials'
+import { computeRatios, deriveFinancialStatement } from '../engine/financials'
 import { createDefaultModelConfig } from '../engine/modelConfig'
-import { buildImportedFirm, mizanNetSales, suggestSupplement } from './buildFirm'
-import { parseKvbLines } from './kvb'
+import { buildImportedFirm, mizanNetSales, resolveTrialBalance, suggestSupplement } from './buildFirm'
+import { parseKvbLines, type ParsedKvb } from './kvb'
 import { consolidate, parseAccountCode, parseMizanPdf, parseMizanTable, type Cell, type TextLine } from './mizan'
 import { groupTextItems, parseCsv } from './readers'
 import { fold, parseAmount } from './text'
@@ -177,12 +177,13 @@ describe('mizan tablo okuyucu (Excel / CSV)', () => {
     expect(parsed.lines.find((l) => l.code === '100')).toMatchObject({ debit: 749.5, credit: 0 })
   })
 
-  it('kapanış sonrası mizanı reddeder', () => {
+  it('gelir tablosu hesapları olmayan kapanış sonrası mizan, beyanname olmadan değerlendirilmez', () => {
     const parsed = parseMizanTable(
       [header, ['100', 'Kasa', 1000, 0, 1000, 0], ['500', 'Sermaye', 0, 800, 0, 800], ['590', 'Dönem Net Kârı', 0, 200, 0, 200]],
       'xlsx',
     )
-    expect(parsed.errors.join(' ')).toMatch(/kapanış sonrası/)
+    expect(parsed.income).toBe('absent')
+    expect(resolveTrialBalance(parsed, null).errors.join(' ')).toMatch(/kapanış sonrası/)
   })
 })
 
@@ -252,6 +253,7 @@ describe('örnek dosyalar (public/ornekler)', () => {
         annualDebtService: sup.annualDebtService,
         bouncedCheque: false,
         taxOrSgkDebt: false,
+        periodMonths: 12,
       },
       mizan.lines,
       { netSales: kvb.values.netSales!, taxBase: kvb.values.taxBase!, taxPaid: kvb.values.taxPaid! },
@@ -270,3 +272,225 @@ describe('örnek dosyalar (public/ornekler)', () => {
     expect(ev.limit.limit).toBeGreaterThanOrEqual(0)
   })
 })
+
+// ---------------------------------------------------------------------------
+// R29: gerçek muhasebe programı çıktılarındaki biçimler (sentetik tutarlarla)
+// ---------------------------------------------------------------------------
+
+const words = (y: number, page: number, ...parts: [number, string][]): TextLine => ({
+  page,
+  y,
+  // Tutarlar sağa yaslı: x0 metin uzunluğuyla geriye doğru
+  items: parts.map(([x1, str]) => ({ x0: x1 - str.length * 5, x1, str })),
+})
+
+describe('R29 · mizan PDF biçimleri', () => {
+  it('"BAK. BORÇ / BAK. ALACAK" başlığı, boş hücreler, yapışık tutar ve ara dönem başlığı', () => {
+    const lines: TextLine[] = [
+      words(800, 1, [400, '01.01.2026 - 30.09.2026 Tarihleri Arası Mizan']),
+      words(790, 1, [260, 'ÖRNEK GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ']),
+      words(770, 1, [70, 'HESAP'], [100, 'KODU'], [220, 'AÇIKLAMA'], [330, 'BORÇ'], [410, 'ALACAK'], [470, 'BAK.'], [495, 'BORÇ'], [545, 'BAK.'], [580, 'ALACAK']),
+      words(750, 1, [40, '100'], [150, 'KASA'], [340, '1.500,00'], [410, '500,00'], [495, '1.000,00']),
+      words(740, 1, [45, '100.01'], [160, 'MERKEZ KASA'], [340, '1.500,00'], [410, '500,00'], [495, '1.000,00']),
+      words(730, 1, [40, '320'], [150, 'SATICILAR'], [340, '200,00'], [410, '2.200,00'], [580, '2.000,00']),
+      words(720, 1, [48, '320.01.A01'], [160, 'YURT İÇİ SATICI'], [340, '200,00'], [410, '2.200,00'], [580, '2.000,00']),
+      // Hesap adı tutar sütununa taşıp tutara yapışmış
+      words(710, 1, [40, '153'], [340, 'TİCARİ MALLAR GİD.YAN.HES.3.000,00'], [410, '1.000,00'], [495, '2.000,00']),
+      words(700, 1, [40, '500'], [150, 'SERMAYE'], [410, '1.000,00'], [580, '1.000,00']),
+      words(690, 1, [40, '600'], [150, 'YURTİÇİ SATIŞLAR'], [410, '9.000,00'], [580, '9.000,00']),
+      words(680, 1, [40, '621'], [250, 'SATILAN TİCARİ MALLAR MALİYETİ'], [340, '9.000,00'], [495, '9.000,00']),
+      words(660, 1, [150, 'GENEL TOPLAM'], [340, '14.700,00'], [410, '15.900,00'], [495, '12.000,00'], [580, '12.000,00']),
+    ]
+    const m = parseMizanPdf(lines)
+    expect(m.errors).toEqual([])
+    expect(m.warnings, JSON.stringify({ w: m.warnings, l: m.lines, t: m.totals })).toEqual([])
+    expect(m.meta).toMatchObject({ periodMonths: 9, periodStart: '2026-01', periodEnd: '2026-09', fiscalYear: 2026, firmName: 'ÖRNEK GIDA SANAYİ TİCARET LİMİTED ŞİRKETİ' })
+    expect(m.lines.find((l) => l.code === '100')).toMatchObject({ debit: 1000, credit: 0 })
+    expect(m.lines.find((l) => l.code === '320')).toMatchObject({ debit: 0, credit: 2000 })
+    expect(m.lines.find((l) => l.code === '153')).toMatchObject({ debit: 2000, credit: 0, debitTotal: 3000, creditTotal: 1000 })
+    expect(m.reportedTotals).toEqual({ debit: 12000, credit: 12000 })
+    expect(m.income).toBe('open')
+    expect(m.subAccountCount).toBe(2)
+  })
+
+  it('okunan bakiyeler dosyadaki genel toplamla tutmazsa uyarır', () => {
+    const lines: TextLine[] = [
+      words(770, 1, [70, 'HESAP'], [100, 'KODU'], [330, 'BORÇ'], [410, 'ALACAK'], [470, 'BAK.'], [495, 'BORÇ'], [545, 'BAK.'], [580, 'ALACAK']),
+      words(750, 1, [40, '100'], [150, 'KASA'], [340, '1.000,00'], [495, '1.000,00']),
+      words(740, 1, [40, '600'], [150, 'YURTİÇİ SATIŞLAR'], [410, '1.000,00'], [580, '1.000,00']),
+      words(660, 1, [150, 'GENEL TOPLAM'], [340, '5.000,00'], [410, '5.000,00'], [495, '5.000,00'], [580, '5.000,00']),
+    ]
+    expect(parseMizanPdf(lines).warnings.join(' ')).toMatch(/genel toplamla tutmuyor/)
+  })
+})
+
+describe('R29 · geçici vergi beyannamesi', () => {
+  const line = (y: number, ...parts: [number, string][]): TextLine => ({ page: 1, y, items: parts.map(([x, str]) => ({ x0: x, x1: x + str.length * 5, str })) })
+
+  it('dönemi, matrahı, nihai hesaplanan vergiyi ve gelir tablosunu okur; asgari vergi matrahını karıştırmaz', () => {
+    const r = parseKvbLines([
+      line(800, [40, 'GEÇİCİ VERGİ BEYANNAMESİ']),
+      line(790, [40, 'DÖNEM TİPİ Yılı 2026']),
+      line(780, [40, 'Geçici Vergi Dönemi (Normal Dönem) Dönem 3. Dönem']),
+      line(770, [40, 'Vergi Kimlik Numarası'], [300, '1234567890']),
+      line(700, [40, 'Ticari Bilanço Karı'], [420, '150.000,00']),
+      line(695, [40, 'Ticari Bilanço Zararı'], [420, '0,00']),
+      line(690, [40, 'Safi Geçici Vergi Matrahı'], [420, '160.000,00']),
+      line(685, [40, 'Geçici Vergi Matrahı'], [420, '160.000,00']),
+      line(680, [40, 'Hesaplanan Geçici Vergi'], [420, '40.000,00']),
+      line(675, [40, 'Hesaplanan Yurt İçi Asgari Geçici Vergi'], [420, '9.000,00']),
+      line(670, [40, 'Nihai Hesaplanan Geçici Vergi'], [420, '40.000,00']),
+      line(600, [40, 'Kurum Geçici Vergi Matrahı'], [420, '999.000,00']),
+      line(500, [40, 'Açıklama'], [420, 'Cari Dönem']),
+      line(490, [40, 'C.Net Satışlar'], [420, '2.000.000,00']),
+      line(485, [40, 'D.Satışların Maliyeti (-)'], [420, '1.700.000,00']),
+      line(480, [40, 'E.Faaliyet Giderleri (-)'], [420, '120.000,00']),
+      line(475, [40, 'H.Finansman Giderleri (-)'], [420, '30.000,00']),
+      line(470, [40, 'Dönem Karı veya Zararı'], [420, '150.000,00']),
+    ])
+    expect(r.kind).toBe('provisional')
+    expect(r.quarter).toBe(3)
+    expect(r.periodMonths).toBe(9)
+    expect(r.values).toEqual({ commercialProfit: 150000, taxBase: 160000, taxPaid: 40000, netSales: 2000000 })
+    expect(r.income).toMatchObject({ netSales: 2000000, costOfSales: 1700000, operatingExpenses: 120000, financeExpense: 30000, preTaxProfit: 150000 })
+    expect(r.meta).toMatchObject({ vkn: '1234567890', fiscalYear: 2026 })
+  })
+
+  it('yıllık beyannamede gelir tablosunun cari dönem sütununu başlık sırasından seçer', () => {
+    const r = parseKvbLines([
+      line(800, [40, 'KURUMLAR VERGİSİ BEYANNAMESİ']),
+      line(500, [40, 'Açıklama'], [300, 'Önceki Dönem'], [420, 'Cari Dönem']),
+      line(490, [40, 'C.Net Satışlar'], [300, '800.000,00'], [420, '1.000.000,00']),
+    ])
+    expect(r.kind).toBe('annual')
+    expect(r.periodMonths).toBe(12)
+    expect(r.income.netSales).toBe(1000000)
+  })
+})
+
+describe('R29 · mizan ve beyannamenin birleştirilmesi', () => {
+  const head = ['Hesap Kodu', 'Hesap Adı', 'Borç', 'Alacak', 'Borç Bakiye', 'Alacak Bakiye']
+  // Kapanış sonrası mizan: 600–692 bakiyeleri sıfır, hareket toplamları duruyor; kâr 590'da
+  const closedRows: Cell[][] = [
+    head,
+    ['100', 'Kasa', 3000, 1000, 2000, 0],
+    ['500', 'Sermaye', 0, 1500, 0, 1500],
+    ['590', 'Dönem Net Kârı', 0, 500, 0, 500],
+    ['600', 'Yurtiçi Satışlar', 10000, 10000, 0, 0],
+    ['621', 'Satılan Ticari Mallar Maliyeti', 9000, 9000, 0, 0],
+    ['632', 'Genel Yönetim Giderleri', 500, 500, 0, 0],
+    ['690', 'Dönem Kârı veya Zararı', 10000, 10000, 0, 0],
+  ]
+  const kvbWithIncome: ParsedKvb = {
+    values: { netSales: 10000, taxBase: 500, taxPaid: 125 },
+    evidence: {},
+    kind: 'annual',
+    periodMonths: 12,
+    income: { netSales: 10000, costOfSales: 9000, operatingExpenses: 500, preTaxProfit: 500 },
+    meta: { fiscalYear: 2025 },
+    warnings: [],
+  }
+
+  it('kapatılmış gelir tablosunu beyanname ekinden kurar', () => {
+    const m = parseMizanTable(closedRows, 'xlsx')
+    expect(m.income).toBe('closed')
+    const r = resolveTrialBalance(m, kvbWithIncome)
+    expect(r.incomeSource).toBe('return')
+    expect(r.errors).toEqual([])
+    const s = deriveFinancialStatement(r.lines, { depreciation: 0, annualDebtService: 0 })
+    expect(s.netSales).toBe(10000)
+    expect(s.costOfSales).toBe(9000)
+    // Kâr 590'da olduğu için özkaynağa ikinci kez eklenmez
+    expect(s.equity).toBe(2000)
+  })
+
+  it('beyanname yoksa gelir tablosunu hareket toplamlarından yaklaşık kurar', () => {
+    const r = resolveTrialBalance(parseMizanTable(closedRows, 'xlsx'), null)
+    expect(r.incomeSource).toBe('movements')
+    expect(r.warnings.join(' ')).toMatch(/hareket toplamlarından/)
+    const s = deriveFinancialStatement(r.lines, { depreciation: 0, annualDebtService: 0 })
+    expect(s.netSales).toBe(10000)
+    expect(s.costOfSales).toBe(9000)
+  })
+
+  it('mizan ile beyanname dönemi farklıysa uyarır', () => {
+    const open = parseMizanTable(
+      [['01.01.2026 - 30.06.2026 Mizan'], head, ['100', 'Kasa', 2000, 0, 2000, 0], ['500', 'Sermaye', 0, 1000, 0, 1000], ['600', 'Yurtiçi Satışlar', 0, 1000, 0, 1000]],
+      'xlsx',
+    )
+    expect(open.meta.periodMonths).toBe(6)
+    const r = resolveTrialBalance(open, { ...kvbWithIncome, kind: 'provisional', quarter: 3, periodMonths: 9, meta: { fiscalYear: 2026 } })
+    expect(r.incomeSource).toBe('mizan')
+    expect(r.warnings.join(' ')).toMatch(/9 aylık, mizan 6 aylık/)
+  })
+})
+
+describe('R29 · ara dönemde önceki yıl sonucu', () => {
+  it("gelir tablosu açıkken 590'daki önceki yıl kârı geçmiş yıllar kârına alınır, cari dönem kârı özkaynağa eklenir", () => {
+    const head = ['Hesap Kodu', 'Hesap Adı', 'Borç', 'Alacak', 'Borç Bakiye', 'Alacak Bakiye']
+    const m = parseMizanTable(
+      [
+        head,
+        ['100', 'Kasa', 2500, 0, 2500, 0],
+        ['500', 'Sermaye', 0, 1000, 0, 1000],
+        ['570', 'Geçmiş Yıllar Kârları', 0, 1000, 0, 1000],
+        ['590', 'Dönem Net Kârı', 0, 300, 0, 300],
+        ['600', 'Yurtiçi Satışlar', 0, 1000, 0, 1000],
+        ['621', 'SMM', 800, 0, 800, 0],
+      ],
+      'xlsx',
+    )
+    const r = resolveTrialBalance(m, null)
+    expect(r.lines.some((l) => l.code === '590')).toBe(false)
+    expect(r.lines.find((l) => l.code === '570')).toMatchObject({ credit: 1300, debit: 0 })
+    expect(r.warnings.join(' ')).toMatch(/önceki yıl kârı/)
+    const s = deriveFinancialStatement(r.lines, { depreciation: 0, annualDebtService: 0, periodMonths: 6 })
+    // 1.000 sermaye + 1.300 geçmiş yıllar kârı + 200 bu dönemin kârı (yıllıklandırılmadan)
+    expect(s.equity).toBe(2500)
+    expect(s.totalAssets).toBe(2500)
+  })
+})
+
+describe('R29 · aktarılmış 590 satırı', () => {
+  it('bakiyesi sıfır 590 satırı cari dönem kârının özkaynağa eklenmesini engellemez', () => {
+    const head = ['Hesap Kodu', 'Hesap Adı', 'Borç', 'Alacak', 'Borç Bakiye', 'Alacak Bakiye']
+    const m = parseMizanTable(
+      [
+        head,
+        ['100', 'Kasa', 1200, 0, 1200, 0],
+        ['500', 'Sermaye', 0, 1000, 0, 1000],
+        ['590', 'Dönem Net Kârı', 300, 300, 0, 0],
+        ['600', 'Yurtiçi Satışlar', 0, 1000, 0, 1000],
+        ['621', 'SMM', 800, 0, 800, 0],
+      ],
+      'xlsx',
+    )
+    const r = resolveTrialBalance(m, null)
+    expect(r.warnings).toEqual([])
+    expect(deriveFinancialStatement(r.lines, { depreciation: 0, annualDebtService: 0 }).equity).toBe(1200)
+  })
+})
+
+describe('R29 · ara dönem mizanının yıllıklandırılması', () => {
+  it('gelir tablosu 12 aya ölçeklenir, bilanço ve beyanname karşılaştırması dönem tutarıyla yapılır', () => {
+    const lines = [
+      { code: '100', name: 'Kasa', debit: 4000, credit: 0 },
+      { code: '500', name: 'Sermaye', debit: 0, credit: 3000 },
+      { code: '600', name: 'Yurtiçi Satışlar', debit: 0, credit: 6000 },
+      { code: '621', name: 'SMM', debit: 5000, credit: 0 },
+    ]
+    const s = deriveFinancialStatement(lines, { depreciation: 100, annualDebtService: 0, periodMonths: 6 })
+    expect(s.periodMonths).toBe(6)
+    expect(s.periodNetSales).toBe(6000)
+    expect(s.netSales).toBe(12000)
+    expect(s.costOfSales).toBe(10000)
+    expect(s.netProfit).toBe(2000)
+    expect(s.depreciation).toBe(200)
+    // Özkaynağa dönem kârı ölçeklenmeden eklenir
+    expect(s.equity).toBe(4000)
+    expect(s.totalAssets).toBe(4000)
+    const ratios = computeRatios(s, { netSales: 6000, taxBase: 1000, taxPaid: 250 }, 365)
+    expect(ratios.salesDeviation).toBe(0)
+  })
+})
+

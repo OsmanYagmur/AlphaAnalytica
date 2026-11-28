@@ -463,3 +463,13 @@ ui-ux-pro-max tasarım sistemi aramasıyla ("banking credit risk B2B dashboard",
 - Motor: aylık ciro yoksa SU ve TR nötr değer alır (önceden ciro yokken SU 100 çıkıyordu); "alternatif veri bilançoyu teyit etmiyor" izleme sinyali alternatif verisi hiç olmayan başvuruda üretilmez; finansman gideri 781 Yansıtma hesabını düşer (7/A mizanında 660 ile 780 iki kez sayılmaz). Demo firmalarının skor, not ve limitleri değişmez.
 - Tanıtım sayfasının Demo bölümünde "Kendi mizanınızı yükleyin" satırı ekranı açar.
 
+## R29 — Gerçek mizan ve beyanname biçimleri (Kasım 2026)
+- Gerçek muhasebe programı (FastReport) mizanları ve GİB e-beyanname PDF'leriyle denenip okuyucu genişletildi; ayrıntı METODOLOJI.md Bölüm 17.
+- Mizan PDF: "Bak. Borç / Bak. Alacak" başlıkları; tutarın sütuna sağ kenar veya orta hizasıyla atanması; tutara yapışık uzun hesap adlarının ayrılması; harfli alt hesap kodları; dosyadaki genel toplamla karşılaştırma; dönem başı/sonu ve ay sayısı; "… Tarihleri Arası Mizan" satırının firma adı sanılmaması.
+- Beyanname: kurumlar vergisine ek olarak geçici vergi beyannamesi (dönem ve kümülatif ay sayısı); etiketler satır başında ve öncelik sırasıyla (nihai hesaplanan vergi, asgari vergi matrahının karıştırılmaması, sıfır kâr satırı ile dolu zarar satırı); ekteki gelir tablosunun ana kalemleri.
+- Gelir tablosu kapatılmış yıl sonu mizanında gelir tablosu beyanname ekinden, beyanname yoksa hareket toplamlarından (yaklaşık, uyarılı) kurulur; hesaplar listede yoksa beyanname zorunludur. Önceki sürümde bu mizanlar reddediliyordu.
+- Ara dönem mizanı (3, 6, 9 ay): `FinancialSupplement.periodMonths` ile gelir tablosu akışları oranlar ve limit için yıllıklandırılır, bilanço değişmez; beyanname tutarlılığı dönem net satışıyla (`FinancialStatement.periodNetSales`) ölçülür. Demo firmalarında `periodMonths` yoktur (12); sonuçları değişmez.
+- Gelir tablosu açık mizanda 590/591'deki önceki yıl sonucu 570/580'e alınır, bakiyesi sıfır 590/591 satırı yok sayılır; böylece cari dönem kârı özkaynağa eklenir.
+- Ekranda: mizan dönemi (ay) seçimi, beyanname türü ve dönemi, gelir tablosu kaynağı, ara dönemde "(yıllık)" etiketleri; değerlendirme ekranında ve kredi teklif özetinde beyanname türü, mizan dönemi ve dönem satışlarıyla karşılaştırma.
+- Gerçek dosyalar depoya eklenmedi; testler sentetik verilerle aynı biçimleri doğrular.
+

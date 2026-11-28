@@ -98,7 +98,7 @@ function Memo({ view }: { view: FirmView }) {
   const t = ev.traditional
   const s = t.statement
   const kvb = firm.traditional.taxReturn
-  const salesGap = kvb.netSales > 0 ? (s.netSales - kvb.netSales) / kvb.netSales : 0
+  const salesGap = kvb.netSales > 0 ? (s.periodNetSales - kvb.netSales) / kvb.netSales : 0
   const factors = scoreFactorTexts(firm, ev, config)
   const indicatorLabels = Object.fromEntries(Object.entries(ev.alternative.indicators).map(([id, r]) => [id, r.label]))
   const k = ev.kkb?.snapshot
@@ -255,7 +255,7 @@ function Memo({ view }: { view: FirmView }) {
 
       <MemoSection no={5} title="Finansal özet" note={`${firm.fiscalYear} mizanı ve Kurumlar Vergisi Beyannamesi`}>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 print:gap-y-2">
-          <MemoField label="Net satışlar" value={formatTL(s.netSales)} />
+          <MemoField label={s.periodMonths < 12 ? `Net satışlar (${s.periodMonths} aydan yıllık)` : 'Net satışlar'} value={formatTL(s.netSales)} />
           <MemoField label="FAVÖK" value={formatTL(s.ebitda)} />
           <MemoField label="Net dönem kârı" value={formatTL(s.netProfit)} />
           <MemoField label="Nakit dönüşüm süresi" value={`${formatNumber(t.ratios.cashConversionCycle, 0)} gün`} />

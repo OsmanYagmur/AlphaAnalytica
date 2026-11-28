@@ -98,7 +98,12 @@ export interface FinancialStatement {
   netFinancialDebt: number
   /** Dönem net kârı dahil özkaynak. */
   equity: number
+  /** Yıllık (ara dönemde 12 aya ölçeklenmiş) net satışlar. */
   netSales: number
+  /** Mizan dönemindeki net satışlar (beyanname karşılaştırması için; yıllık mizanda netSales ile aynı). */
+  periodNetSales: number
+  /** Mizanın kapsadığı ay sayısı. */
+  periodMonths: number
   costOfSales: number
   operatingExpenses: number
   depreciation: number
@@ -114,6 +119,9 @@ export function deriveFinancialStatement(
   supplement: FinancialSupplement,
 ): FinancialStatement {
   const g = (id: AccountGroupId) => sumAccountGroup(trialBalance, ACCOUNT_GROUPS[id])
+  // Ara dönem mizanı: gelir tablosu akışları yıllığa ölçeklenir (dönem kârı özkaynağa ölçeklenmeden eklenir)
+  const periodMonths = supplement.periodMonths && supplement.periodMonths > 0 && supplement.periodMonths < 12 ? supplement.periodMonths : 12
+  const annualize = 12 / periodMonths
 
   const cashAndEquivalents = g('cashAndEquivalents')
   const currentAssets = g('currentAssets')
@@ -154,13 +162,15 @@ export function deriveFinancialStatement(
     financialDebt,
     netFinancialDebt: financialDebt - cashAndEquivalents,
     equity,
-    netSales,
-    costOfSales,
-    operatingExpenses,
-    depreciation: supplement.depreciation,
-    ebitda: operatingProfit + supplement.depreciation,
-    financeExpense,
-    netProfit,
+    netSales: netSales * annualize,
+    periodNetSales: netSales,
+    periodMonths,
+    costOfSales: costOfSales * annualize,
+    operatingExpenses: operatingExpenses * annualize,
+    depreciation: supplement.depreciation * annualize,
+    ebitda: (operatingProfit + supplement.depreciation) * annualize,
+    financeExpense: financeExpense * annualize,
+    netProfit: netProfit * annualize,
     annualDebtService: supplement.annualDebtService,
   }
 }
@@ -210,6 +220,7 @@ export function computeRatios(
     payableDays,
     cashConversionCycle: receivableDays + inventoryDays - payableDays,
     interestCoverage: positiveBaseRatio(s.ebitda, s.financeExpense),
-    salesDeviation: positiveBaseRatio(Math.abs(s.netSales - taxReturn.netSales), taxReturn.netSales),
+    // Beyanname mizanla aynı dönemi kapsar: dönem net satışıyla karşılaştırılır
+    salesDeviation: positiveBaseRatio(Math.abs(s.periodNetSales - taxReturn.netSales), taxReturn.netSales),
   }
 }

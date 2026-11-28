@@ -46,10 +46,24 @@ export interface MizanMeta {
   firmName?: string
   vkn?: string
   fiscalYear?: number
+  /** Dönem başı, 'YYYY-MM'. */
+  periodStart?: string
   /** Dönem sonu, 'YYYY-MM'. */
   periodEnd?: string
+  /** Dönemin ay sayısı (yıllık mizanda 12, ara dönemde 3, 6, 9). */
+  periodMonths?: number
+  /** Dönem metni, ör. "01.01.2026 – 30.09.2026". */
+  periodLabel?: string
   closing?: 'pre' | 'post'
 }
+
+/**
+ * Gelir tablosu hesaplarının durumu:
+ * - open: 600–612 bakiyeli (kapanış öncesi; ara dönem mizanları dahil)
+ * - closed: gelir tablosu hesapları 690'a kapatılmış; bakiye sıfır, hareket toplamları var
+ * - absent: gelir tablosu hesapları mizanda yok (kapatılıp listeden çıkarılmış)
+ */
+export type IncomeState = 'open' | 'closed' | 'absent'
 
 export interface ParsedMizan {
   source: 'pdf' | 'xlsx' | 'csv'
@@ -62,6 +76,9 @@ export interface ParsedMizan {
   totals: { debit: number; credit: number }
   /** |borç − alacak| / büyük olan. */
   imbalanceRatio: number
+  /** Dosyadaki "Genel Toplam" satırının bakiye toplamları (bulunursa). */
+  reportedTotals?: { debit: number; credit: number }
+  income: IncomeState
   meta: MizanMeta
   /** Değerlendirmeyi engelleyen sorunlar. */
   errors: string[]
@@ -72,7 +89,7 @@ export interface ParsedMizan {
 // Hesap kodu
 // ---------------------------------------------------------------------------
 
-const SEPARATED_CODE = /^(\d{3})((?:[.\-_/]\d{1,6})*)$/
+const SEPARATED_CODE = /^(\d{3})((?:[.\-_/][A-Za-z0-9]{1,8})*)$/
 const COMPACT_CODE = /^(\d{3})(\d{1,9})$/
 
 /** Hesap kodunu çözer: ana hesap (3 hane) ve alt hesap derinliği. Kod değilse null. */
@@ -96,8 +113,10 @@ type AmountKind = 'debitTotal' | 'creditTotal' | 'debitBalance' | 'creditBalance
 
 interface Column {
   kind: AmountKind
-  /** Sağ kenar (PDF'te tutarlar sağa yaslıdır). */
+  /** Başlığın sağ kenarı (sağa yaslı tutarlar için). */
   x1: number
+  /** Başlığın ortası (ortalanmış başlıklar için). */
+  xc: number
 }
 
 function sideOf(word: string): 'debit' | 'credit' | null {
@@ -121,6 +140,8 @@ function promoteSecondPair<T extends { kind: AmountKind }>(cols: T[]): T[] {
 // PDF (konumlu metin)
 // ---------------------------------------------------------------------------
 
+const GLUED_AMOUNT = /^(.*?\p{L}.*?)(\d{1,3}(?:\.\d{3})+,\d{2}|\d{1,3},\d{2})$/u
+
 /** Metin parçalarını kelimelere böler; kelime konumu parça genişliğiyle orantılı tahmin edilir. */
 export function splitWords(items: readonly TextItem[]): TextItem[] {
   const out: TextItem[] = []
@@ -131,12 +152,15 @@ export function splitWords(items: readonly TextItem[]): TextItem[] {
     const width = it.x1 - it.x0
     const re = /\S+/g
     let m: RegExpExecArray | null
+    const push = (start: number, text: string) =>
+      out.push({ x0: it.x0 + (start / len) * width, x1: it.x0 + ((start + text.length) / len) * width, str: text })
     while ((m = re.exec(s))) {
-      out.push({
-        x0: it.x0 + (m.index / len) * width,
-        x1: it.x0 + ((m.index + m[0].length) / len) * width,
-        str: m[0],
-      })
+      // Uzun hesap adı tutar sütununa taşıp tutara yapışabilir: "GİD.YAN.HES.1.234.567,89"
+      const glued = GLUED_AMOUNT.exec(m[0])
+      if (glued) {
+        push(m.index, glued[1])
+        push(m.index + glued[1].length, glued[2])
+      } else push(m.index, m[0])
     }
   }
   return out.sort((a, b) => a.x0 - b.x0)
@@ -156,13 +180,14 @@ function pdfHeaderColumns(words: readonly TextItem[]): Column[] | null {
     if (!side) continue
     const next = folded[i + 1] ?? ''
     const prev = folded[i - 1] ?? ''
+    // "Borç Bakiye" (bakiye sonra) veya "Bak. Borç" / "Bakiye Borç" (kısaltma önce)
     if (next.startsWith('bakiye')) {
-      cols.push({ kind: side === 'debit' ? 'debitBalance' : 'creditBalance', x1: words[i + 1].x1 })
+      cols.push({ kind: side === 'debit' ? 'debitBalance' : 'creditBalance', x1: words[i + 1].x1, xc: (words[i].x0 + words[i + 1].x1) / 2 })
       i++
-    } else if (prev.startsWith('bakiye')) {
-      cols.push({ kind: side === 'debit' ? 'debitBalance' : 'creditBalance', x1: words[i].x1 })
+    } else if (prev.startsWith('bak')) {
+      cols.push({ kind: side === 'debit' ? 'debitBalance' : 'creditBalance', x1: words[i].x1, xc: (words[i - 1].x0 + words[i].x1) / 2 })
     } else {
-      cols.push({ kind: side === 'debit' ? 'debitTotal' : 'creditTotal', x1: words[i].x1 })
+      cols.push({ kind: side === 'debit' ? 'debitTotal' : 'creditTotal', x1: words[i].x1, xc: (words[i].x0 + words[i].x1) / 2 })
     }
   }
   return cols.length >= 2 ? promoteSecondPair(cols) : null
@@ -187,8 +212,9 @@ function assignByOrder(values: number[], row: MizanRow): void {
 }
 
 /** PDF metninden mizan satırlarını okur. */
-export function rowsFromPdfLines(lines: readonly TextLine[]): { rows: MizanRow[]; header: boolean } {
+export function rowsFromPdfLines(lines: readonly TextLine[]): { rows: MizanRow[]; header: boolean; reportedTotals?: { debit: number; credit: number } } {
   const rows: MizanRow[] = []
+  let reportedTotals: { debit: number; credit: number } | undefined
   let cols: Column[] | null = null
   let page = -1
   let headerSeen = false
@@ -206,7 +232,10 @@ export function rowsFromPdfLines(lines: readonly TextLine[]): { rows: MizanRow[]
       continue
     }
     const code = parseAccountCode(words[0].str)
-    if (!code) continue
+    if (!code) {
+      reportedTotals = grandTotalOf(words.map((w) => w.str)) ?? reportedTotals
+      continue
+    }
     const rest = words.slice(1)
     const row: MizanRow = { code: code.code, name: '' }
     const nameWords: string[] = []
@@ -218,8 +247,10 @@ export function rowsFromPdfLines(lines: readonly TextLine[]): { rows: MizanRow[]
         if (amount !== null) {
           let best: Column | null = null
           let bestDist = Infinity
+          const center = (w.x0 + w.x1) / 2
           for (const c of cols) {
-            const d = Math.abs(c.x1 - w.x1)
+            // Tutar sütun başlığına ya sağdan hizalı ya da ortalıdır: ikisinden yakın olanı
+            const d = Math.min(Math.abs(c.x1 - w.x1), Math.abs(c.xc - center))
             if (d < bestDist) {
               best = c
               bestDist = d
@@ -248,7 +279,15 @@ export function rowsFromPdfLines(lines: readonly TextLine[]): { rows: MizanRow[]
     if (/toplam/.test(fold(row.name))) continue
     rows.push(row)
   }
-  return { rows, header: headerSeen }
+  return { rows, header: headerSeen, reportedTotals }
+}
+
+/** "Genel Toplam" satırındaki son iki tutar: borç ve alacak bakiyeleri toplamı. */
+function grandTotalOf(texts: readonly string[]): { debit: number; credit: number } | undefined {
+  if (!/genel toplam/.test(fold(texts.join(' ')))) return undefined
+  const amounts = texts.filter((t) => looksLikeAmount(t) && /,\d{2}$/.test(t)).map((t) => parseAmount(t)!)
+  if (amounts.length < 2) return undefined
+  return { debit: amounts[amounts.length - 2], credit: amounts[amounts.length - 1] }
 }
 
 // ---------------------------------------------------------------------------
@@ -326,16 +365,21 @@ function fallbackTableRows(rows: readonly Cell[][]): MizanRow[] {
 }
 
 /** Excel/CSV satırlarından mizan satırlarını okur. */
-export function rowsFromTable(rows: readonly Cell[][]): { rows: MizanRow[]; header: boolean } {
+export function rowsFromTable(rows: readonly Cell[][]): { rows: MizanRow[]; header: boolean; reportedTotals?: { debit: number; credit: number } } {
   const layout = detectTableLayout(rows)
   if (!layout) return { rows: fallbackTableRows(rows), header: false }
   const out: MizanRow[] = []
+  let reportedTotals: { debit: number; credit: number } | undefined
   for (let r = layout.headerRow + 1; r < rows.length; r++) {
     const cells = rows[r]
     const codeText = cellText(cells[layout.codeCol])
     const [first, ...inlineName] = codeText.split(/\s+/)
     const code = parseAccountCode(first ?? '')
-    if (!code) continue
+    if (!code) {
+      const texts = cells.map((c) => (typeof c === 'number' ? c.toFixed(2).replace('.', ',') : cellText(c)))
+      reportedTotals = grandTotalOf(texts) ?? reportedTotals
+      continue
+    }
     const name = (layout.nameCol !== null ? cellText(cells[layout.nameCol]) : '') || inlineName.join(' ')
     if (/toplam/.test(fold(name))) continue
     const row: MizanRow = { code: code.code, name }
@@ -354,7 +398,7 @@ export function rowsFromTable(rows: readonly Cell[][]): { rows: MizanRow[]; head
     }
     out.push(row)
   }
-  return { rows: out, header: true }
+  return { rows: out, header: true, reportedTotals }
 }
 
 // ---------------------------------------------------------------------------
@@ -429,15 +473,19 @@ export function extractMizanMeta(texts: readonly string[]): MizanMeta {
     if (!meta.periodEnd) {
       const m = /(\d{2})[./](\d{2})[./](\d{4})\s*[-–]\s*(\d{2})[./](\d{2})[./](\d{4})/.exec(raw)
       if (m) {
+        meta.periodStart = `${m[3]}-${m[2]}`
         meta.periodEnd = `${m[6]}-${m[5]}`
         meta.fiscalYear = Number(m[6])
+        const months = Number(m[6]) * 12 + Number(m[5]) - (Number(m[3]) * 12 + Number(m[2])) + 1
+        if (months >= 1 && months <= 12) meta.periodMonths = months
+        meta.periodLabel = `${m[1]}.${m[2]}.${m[3]} – ${m[4]}.${m[5]}.${m[6]}`
       }
     }
     if (!meta.closing) {
       if (/kapanis (?:fisi )?oncesi|gecici mizan/.test(t)) meta.closing = 'pre'
       else if (/kapanis (?:fisi )?sonrasi|kesin mizan/.test(t)) meta.closing = 'post'
     }
-    if (!meta.firmName && /\b(ltd|sti|a\.s|anonim|limited|koop|ticaret|sanayi)\b/.test(t)) {
+    if (!meta.firmName && /\b(ltd|sti|a\.s|anonim|limited|koop|ticaret|sanayi)\b/.test(t) && !/tarihleri arasi/.test(t)) {
       const cleaned = raw
         .replace(/\b(GENEL\s+)?(GEÇİCİ\s+)?M[İI]ZAN[İI]?\b/gi, '')
         .replace(/Sayfa\s*\d+\s*\/\s*\d+/gi, '')
@@ -464,6 +512,7 @@ export function finalizeMizan(
   texts: readonly string[],
   source: ParsedMizan['source'],
   headerFound: boolean,
+  reportedTotals?: { debit: number; credit: number },
 ): ParsedMizan {
   const errors: string[] = []
   const warnings: string[] = []
@@ -475,6 +524,7 @@ export function finalizeMizan(
   }
   const big = Math.max(totals.debit, totals.credit)
   const imbalanceRatio = big > 0 ? Math.abs(totals.debit - totals.credit) / big : 0
+  const income = incomeStateOf(lines)
 
   if (lines.length === 0) {
     errors.push('Dosyada hesap kodlu mizan satırı bulunamadı. Hesap kodu, hesap adı, borç ve alacak sütunları olan bir mizan yükleyin.')
@@ -483,33 +533,39 @@ export function finalizeMizan(
     if (imbalanceRatio > 0.005) {
       warnings.push(`Mizan denk değil: borç bakiyeleri ile alacak bakiyeleri arasında %${(imbalanceRatio * 100).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} fark var. Eksik sayfa veya okunamayan satır olabilir.`)
     }
-    const netSales = groupSum(lines, 600, 612, 'credit')
-    const hasClosed = lines.some((l) => l.code === '590' || l.code === '591')
-    if (netSales <= 0) {
-      errors.push(
-        hasClosed || meta.closing === 'post'
-          ? 'Mizan kapanış sonrası görünüyor: gelir tablosu hesapları (600–612) kapatılmış. Kapanış öncesi (geçici) mizan yükleyin.'
-          : 'Mizanda net satış (600–612 hesapları) bulunamadı.',
-      )
+    if (reportedTotals) {
+      const gap = Math.max(Math.abs(reportedTotals.debit - totals.debit), Math.abs(reportedTotals.credit - totals.credit))
+      if (gap > 1) warnings.push('Okunan bakiyeler dosyadaki genel toplamla tutmuyor; bazı satırlar eksik veya hatalı okunmuş olabilir. Hesap tablosunu kontrol edin.')
     }
     const assets = groupSum(lines, 100, 299, 'debit')
     if (assets <= 0) errors.push('Mizanda varlık hesapları (100–299) bulunamadı.')
     if (!lines.some((l) => l.code.startsWith('5'))) warnings.push('Mizanda özkaynak hesabı (500–599) yok.')
   }
 
-  return { source, lines, rowCount: rows.length, subAccountCount, totals, imbalanceRatio, meta, errors, warnings }
+  return { source, lines, rowCount: rows.length, subAccountCount, totals, imbalanceRatio, reportedTotals, income, meta, errors, warnings }
+}
+
+const isIncomeCode = (code: string) => {
+  const n = Number(code)
+  return n >= 600 && n <= 689
+}
+
+function incomeStateOf(lines: readonly TrialBalanceLine[]): IncomeState {
+  if (groupSum(lines, 600, 612, 'credit') > 0) return 'open'
+  const hasTotals = lines.some((l) => isIncomeCode(l.code) && ((l.debitTotal ?? 0) > 0 || (l.creditTotal ?? 0) > 0))
+  return hasTotals ? 'closed' : 'absent'
 }
 
 /** PDF metninden mizan. */
 export function parseMizanPdf(lines: readonly TextLine[]): ParsedMizan {
-  const { rows, header } = rowsFromPdfLines(lines)
+  const { rows, header, reportedTotals } = rowsFromPdfLines(lines)
   const texts = lines.slice(0, 40).map((l) => lineText(splitWords(l.items)))
-  return finalizeMizan(rows, texts, 'pdf', header)
+  return finalizeMizan(rows, texts, 'pdf', header, reportedTotals)
 }
 
 /** Excel veya CSV satırlarından mizan. */
 export function parseMizanTable(rows: readonly Cell[][], source: 'xlsx' | 'csv'): ParsedMizan {
-  const { rows: parsed, header } = rowsFromTable(rows)
+  const { rows: parsed, header, reportedTotals } = rowsFromTable(rows)
   const texts = rows.slice(0, 15).map((r) => r.map(cellText).filter(Boolean).join(' '))
-  return finalizeMizan(parsed, texts, source, header)
+  return finalizeMizan(parsed, texts, source, header, reportedTotals)
 }

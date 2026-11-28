@@ -40,6 +40,12 @@ export interface FinancialSupplement {
    * faiz yükü FAVÖK'ten karşılanan finansman gideri olarak ayrıca izlenir.
    */
   annualDebtService: number
+  /**
+   * Mizanın kapsadığı ay sayısı (R29). Ara dönem mizanında (ör. 9 ay) gelir tablosu
+   * akışları oranlar ve limit için 12 aya ölçeklenir; bilanço kalemleri değişmez.
+   * Verilmezse 12 (yıllık mizan).
+   */
+  periodMonths?: number
 }
 
 /** Kritik erken uyarı kayıtları (KKB / resmi kurum sorguları). */

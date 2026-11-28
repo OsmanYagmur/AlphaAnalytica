@@ -126,15 +126,18 @@ function ImportedNote({ view }: { view: FirmView }) {
       <span className="flex min-w-0 flex-1 basis-[20rem] items-start gap-2">
         <Upload size={15} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
         <span>
-          Dosyadan yüklendi: mizan <span className="text-ink">{info.mizanFile}</span> ({formatNumber(info.rowCount)} satır, {formatNumber(info.accountCount)} ana hesap)
+          Dosyadan yüklendi: mizan <span className="text-ink">{info.mizanFile}</span> ({formatNumber(info.rowCount)} satır, {formatNumber(info.accountCount)} ana hesap
+          {info.periodLabel ? `, ${info.periodLabel}` : ''})
           {info.kvbFile ? (
             <>
-              , beyanname <span className="text-ink">{info.kvbFile}</span>
+              , {info.returnLabel ? info.returnLabel.toLocaleLowerCase('tr-TR') : 'beyanname'} <span className="text-ink">{info.kvbFile}</span>
             </>
           ) : (
             ', beyanname değerleri elle girildi'
           )}
-          . Alternatif veri ve KKB raporu yok. Kayıt yalnızca bu tarayıcıda tutulur.
+          .{info.periodMonths && info.periodMonths < 12 ? ` Gelir tablosu ${info.periodMonths} aydan yıllığa çevrildi.` : ''}
+          {info.incomeSource === 'return' ? ' Gelir tablosu beyanname ekinden alındı.' : info.incomeSource === 'movements' ? ' Gelir tablosu hareket toplamlarından yaklaşık kuruldu.' : ''} Alternatif
+          veri ve KKB raporu yok. Kayıt yalnızca bu tarayıcıda tutulur.
         </span>
       </span>
       {confirming ? (
