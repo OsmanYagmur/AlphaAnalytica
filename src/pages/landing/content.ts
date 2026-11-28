@@ -4,7 +4,6 @@
  */
 
 import alpPhoto from '../../assets/team/alp-hatipoglu.jpg'
-import mustafaPhoto from '../../assets/team/muhammed-mustafa-kaymaz.jpg'
 import osmanPhoto from '../../assets/team/osman-yagmur.jpg'
 import type { Role } from '../../store/types'
 
@@ -47,16 +46,6 @@ export const TEAM: TeamMember[] = [
     role: 'Data Engineering & Integration Lead',
     responsibility: 'Veri kaynakları, API entegrasyonları, veri toplama ve veri hattı',
     links: { linkedin: 'https://www.linkedin.com/in/alp-hatipoglu' },
-  },
-  {
-    name: 'Muhammed Mustafa Kaymaz',
-    photo: mustafaPhoto,
-    role: 'AI & Algorithm Lead',
-    responsibility: 'Algoritma ve yapay zekâ modelinin tasarımı',
-  },
-  {
-    name: 'Aziz Mert Kayalar',
-    role: 'Data Analyst',
   },
 ]
 

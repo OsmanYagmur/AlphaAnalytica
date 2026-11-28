@@ -473,3 +473,6 @@ ui-ux-pro-max tasarım sistemi aramasıyla ("banking credit risk B2B dashboard",
 - Ekranda: mizan dönemi (ay) seçimi, beyanname türü ve dönemi, gelir tablosu kaynağı, ara dönemde "(yıllık)" etiketleri; değerlendirme ekranında ve kredi teklif özetinde beyanname türü, mizan dönemi ve dönem satışlarıyla karşılaştırma.
 - Gerçek dosyalar depoya eklenmedi; testler sentetik verilerle aynı biçimleri doğrular.
 
+## R30 — Ekip bölümü (Kasım 2026)
+- Tanıtım sayfasının ekip bölümünde yalnızca Osman Yağmur (Takım Kaptanı · Team Lead & System Architect) ve Alp Hatipoğlu (Data Engineering & Integration Lead) yer alır. Muhammed Mustafa Kaymaz ve Aziz Mert Kayalar listeden çıkarıldı; R16, R20 ve R29 öncesindeki ekip maddelerinin yerine geçer. Fotoğraf dosyası depoda kalır, sayfada kullanılmaz.
+
