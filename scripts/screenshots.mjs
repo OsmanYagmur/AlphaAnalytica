@@ -87,7 +87,7 @@ p { margin-top: 28px; font-size: 22px; line-height: 1.45; color: #56606e; }
 </style></head><body>
 <div class="text">
   <img class="logo" src="data:image/svg+xml;base64,${logo}" alt="">
-  <h1>Bilançonun <b>ötesini</b> görün.</h1>
+  <h1>Her sektör <b>kendi ölçüsüyle</b>.</h1>
   <p>Mizan, beyanname ve sektöre özgü alternatif veriyi tek bir açıklanabilir risk skorunda birleştiren platform.</p>
 </div>
 <div class="foot">Dinamik Bilançolar ile Risk Analizi</div>

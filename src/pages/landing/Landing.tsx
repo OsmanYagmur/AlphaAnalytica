@@ -257,7 +257,7 @@ function Hero() {
         <div className="lg:col-span-7 lg:pt-6">
           <p className="text-sm font-medium text-accent">Dinamik bilançolar ile risk analizi</p>
           <h1 className="mt-5 text-5xl font-light leading-[1.04] tracking-[-0.02em] text-navy lg:text-display">
-            Bilançonun <span className="font-semibold">ötesini</span> görün.
+            Her sektör <span className="font-semibold">kendi ölçüsüyle</span>.
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
             AlphaAnalytica, firmaların mizan ve beyanname verisini sektöre özgü alternatif veriyle birleştirir. Sezonsallığı ayıklar, diğer bankalardaki riskleri izler; skor, not, limit ve teminat önerisini gerekçesiyle üretir.
