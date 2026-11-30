@@ -476,3 +476,7 @@ ui-ux-pro-max tasarım sistemi aramasıyla ("banking credit risk B2B dashboard",
 ## R30 — Ekip bölümü (Kasım 2026)
 - Tanıtım sayfasının ekip bölümünde yalnızca Osman Yağmur (Takım Kaptanı · Team Lead & System Architect) ve Alp Hatipoğlu (Data Engineering & Integration Lead) yer alır. Muhammed Mustafa Kaymaz ve Aziz Mert Kayalar listeden çıkarıldı; R16, R20 ve R29 öncesindeki ekip maddelerinin yerine geçer. Fotoğraf dosyası depoda kalır, sayfada kullanılmaz.
 
+
+## R31 — Slogan ve tasarım sistemi dosyası (Kasım 2026)
+- Slogan "Her sektör kendi ölçüsüyle." olur; "Bilançonun ötesini görün." kullanılmaz. Tanıtım sayfası giriş başlığı "Her sektör **kendi ölçüsüyle**." (ince + kalın karşıtlığı korunur), alt bilgideki slogan (`SLOGAN`), `og:title` ve `og:image:alt` buna göre güncellenir; `public/og-image.png` aynı betikle (`scripts/screenshots.mjs`) yeni sloganla yeniden üretilir. Bölüm 376 ve 400'deki slogan geçişlerinin yerine geçer.
+- `design-system/alphaanalytica/MASTER.md`, `src/index.css` belirteçleri ve Alpha Loop logo kılavuzuyla uyumlu olacak şekilde yeniden yazılır. Eski dosyadaki #0F172A / #1E3A8A / altın #A16207 paleti, 8px köşe, kart gölgesi ve kayarak beliren animasyon geçersizdir; geçerli değerlerin tek kaynağı `src/index.css`'tir.

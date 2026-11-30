@@ -1,250 +1,84 @@
-# Design System Master File
+# AlphaAnalytica — Tasarım Sistemi (Master)
 
-> **LOGIC:** When building a specific page, first check `design-system/pages/[page-name].md`.
-> If that file exists, its rules **override** this Master file.
-> If not, strictly follow the rules below.
-
----
-
-**Project:** AlphaAnalytica
-**Generated:** 2026-11-11 15:25:47
-**Category:** Banking/Traditional Finance
-**Design Dials:** Motion 2/10 (Subtle) | Density 8/10 (Dense / Dashboard)
+> **Kural:** Bir sayfa için `design-system/pages/[sayfa-adı].md` varsa o dosya bu dosyanın önüne geçer; yoksa aşağıdaki kurallar geçerlidir.
+>
+> **Tek kaynak:** Renk, yazı, boşluk ve köşe değerlerinin geçerli hâli `src/index.css` içindeki `@theme` belirteçleridir. Bu dosya onları özetler; çelişki olursa `src/index.css` geçerlidir. Bileşenlerde doğrudan renk kodu yazılmaz, belirteç sınıfı kullanılır (`bg-navy`, `text-muted`, `border-line` …). Recharts renkleri `src/components/charts.tsx` içindeki `CHART_COLORS`'tan gelir.
+>
+> **Marka kılavuzu:** Logo ve kurumsal kimlik kuralları "AlphaAnalytica Kurumsal Kimlik" tasarım sisteminde (https://claude.ai/artifact/6jB76Afaj645ogMN2MmPH9) ve Alpha Loop logo paketindeki `Alpha_Loop_Kullanim_Kilavuzu.pdf` dosyasındadır.
 
 ---
 
-## Global Rules
-
-### Color Palette
-
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#0F172A` | `--color-primary` |
-| On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#1E3A8A` | `--color-secondary` |
-| On Secondary | `#FFFFFF` | `--color-on-secondary` |
-| Accent/CTA | `#A16207` | `--color-accent` |
-| On Accent/CTA | `#FFFFFF` | `--color-on-accent` |
-| Background | `#F8FAFC` | `--color-background` |
-| Foreground | `#020617` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#020617` | `--color-card-foreground` |
-| Muted | `#E8ECF1` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#E2E8F0` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#0F172A` | `--color-ring` |
-
-**Color Notes:** Trust navy + premium gold [Accent adjusted from #CA8A04]
-
-### Typography
-
-- **Heading Font:** IBM Plex Sans
-- **Body Font:** IBM Plex Sans
-- **Mood:** financial, trustworthy, professional, corporate, banking, serious
-- **Google Fonts:** [IBM Plex Sans + IBM Plex Sans](https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap)
-
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
-```
-
-### Spacing Variables
-
-*Density: 8/10 — Dense / Dashboard*
-
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--space-xs` | `2px` / `0.125rem` | Tight gaps |
-| `--space-sm` | `4px` / `0.25rem` | Icon gaps, inline spacing |
-| `--space-md` | `8px` / `0.5rem` | Standard padding |
-| `--space-lg` | `12px` / `0.75rem` | Section padding |
-| `--space-xl` | `16px` / `1rem` | Large gaps |
-| `--space-2xl` | `24px` / `1.5rem` | Section margins |
-| `--space-3xl` | `32px` / `2rem` | Hero padding |
-
-### Shadow Depths
-
-| Level | Value | Usage |
-|-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
+**Proje:** AlphaAnalytica · **Slogan:** "Her sektör kendi ölçüsüyle."
+**Güncelleme:** 30 Kasım 2026 (R31) · **Kategori:** Bankacılık iç kurumsal yazılımı
+**Ayarlar:** Hareket 2/10 (yalnızca kısa durum geçişleri) · Yoğunluk 8/10 (arayüz) — tanıtım sayfası daha ferah
 
 ---
 
-## Component Specs
+## Renkler
 
-### Buttons
+Tek marka rengi lacivert `#12233D` (Alpha Navy). Turkuaz, altın, mor/pembe gradyan, neon, parlama ve cam efekti kullanılmaz.
 
-```css
-/* Primary Button */
-.btn-primary {
-  background: #A16207;
-  color: white;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-/* Secondary Button */
-.btn-secondary {
-  background: transparent;
-  color: #0F172A;
-  border: 2px solid #0F172A;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-```
-
-### Cards
-
-```css
-.card {
-  background: #F8FAFC;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
-```
-
-### Inputs
-
-```css
-.input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
-}
-
-.input:focus {
-  border-color: #0F172A;
-  outline: none;
-  box-shadow: 0 0 0 3px #0F172A20;
-}
-```
-
-### Modals
-
-```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
-
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
-}
-```
-
----
-
-## Style Guidelines
-
-**Style:** Minimalism & Swiss Style
-
-**Keywords:** Clean, simple, spacious, functional, white space, high contrast, geometric, sans-serif, grid-based, essential
-
-**Best For:** Enterprise apps, dashboards, documentation sites, SaaS platforms, professional tools
-
-**Key Effects:** Subtle hover (200-250ms), smooth transitions, sharp shadows if any, clear type hierarchy, fast loading
-
-### Page Pattern
-
-**Pattern Name:** Trust & Authority + Conversion
-
-- **Conversion Strategy:** Security badges. Case studies. Transparent pricing. Low-friction form. Provide pause/stop and stop the logo carousel on focus, hover, and reduced motion. Previous/next controls provide the keyboard equivalent; pause offscreen/hidden and render a static logo set under reduced motion.
-- **CTA Placement:** Contact Sales / Get Quote (primary) + Nav
-- **Section Order:** Hero (mission/credibility) > Proof (logos, certs, stats) > Solution overview > Clear CTA path
-
----
-
-## Motion
-
-**Scroll Reveal** (Subtle) — Trigger: scroll (viewport enter) | Duration: 300-400ms | Easing: `power1.out`
-
-```js
-gsap.from(el, { opacity: 0, y: 12, duration: 0.35, ease: 'power1.out', scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' } });
-```
-
-**Framework notes:** Requires the ScrollTrigger plugin registered once via gsap.registerPlugin(ScrollTrigger); Use matchMedia('(prefers-reduced-motion: reduce)') to skip non-essential motion and render the final state immediately
-
-- ✅ Keep the y offset small (8-16px) so it reads as a fade, not a slide
-- ❌ Don't reveal below-the-fold content needed for SEO/crawlers as invisible-by-default without a no-JS fallback
-- ⚡ toggleActions 'play none none reverse' avoids re-triggering on every scroll direction change
-
----
-
-## Anti-Patterns (Do NOT Use)
-
-- ❌ Playful design
-- ❌ Poor security UX
-- ❌ AI purple/pink gradients
-
-### Additional Forbidden Patterns
-
-- ❌ **Emojis as icons** — Use SVG icons (Heroicons, Lucide, Simple Icons)
-- ❌ **Missing cursor:pointer** — All clickable elements must have cursor:pointer
-- ❌ **Layout-shifting hovers** — Avoid scale transforms that shift layout
-- ❌ **Low contrast text** — Maintain 4.5:1 minimum contrast ratio
-- ❌ **Instant state changes** — Always use transitions (150-300ms)
-- ❌ **Invisible focus states** — Focus states must be visible for a11y
-
----
-
-## Pre-Delivery Checklist
-
-Before delivering any UI code, verify:
-
-- [ ] No emojis used as icons (use SVG instead)
-- [ ] All icons from consistent icon set (Heroicons/Lucide)
-- [ ] `cursor-pointer` on all clickable elements
-- [ ] Hover states with smooth transitions (150-300ms)
-- [ ] Light mode: text contrast 4.5:1 minimum
-- [ ] Focus states visible for keyboard navigation
-- [ ] `prefers-reduced-motion` respected
-- [ ] Responsive: 375px, 768px, 1024px, 1440px
-- [ ] No content hidden behind fixed navbars
-- [ ] No horizontal scroll on mobile
-
----
-
-## AlphaAnalytica uyarlamaları (ONAYLANDI — R27)
-
-> Yukarıdaki bölümler skill veri setinin "Banking/Traditional Finance" önerisidir. Aşağıdaki maddeler repo kuralları (CLAUDE.md, SPEC.md R18/R21) ve ürün bağlamıyla çelişen noktaları ve önerilen kararları listeler. Bu kararlar onaylanmış ve uygulanmıştır (SPEC.md R27); çelişki durumunda bu bölüm yukarıdaki tabloların yerine geçer. Güncel değerlerin tek kaynağı `src/index.css` belirteçleridir: soluk metin #636B78, form kenarlığı #7C8591, uyarı metni #8A5A0B (ikon #B7791F), grafik 3. seri #4F78B8; yazı ölçeği 12–68 px; hareket 120/180 ms ve `prefers-reduced-motion`.
-
-| Konu | Veri seti önerisi | Önerilen karar | Gerekçe |
+| Rol | Hex | Belirteç | Kullanım |
 |---|---|---|---|
-| Birincil renk | `#0F172A` | Marka laciverti `#12233D` | Logo kılavuzu (R18) rengin değiştirilmesine izin vermez; ton aynı ailededir. |
-| Vurgu / CTA | Altın `#A16207` | Mavi `#27559B` (B2B Hizmet paleti mantığı) | Risk ekranlarında amber "uyarı/izleme" anlamı taşır; CTA'nın amber olması durum anlamını bulandırır. |
-| Yazı tipi yükleme | Google Fonts CDN | `@fontsource` ile yerel (mevcut) | Uygulama çevrimdışı çalışmalıdır; CDN yasak. |
-| Köşe / gölge | 8–16 px köşe, kart gölgesi, hover'da yükselme | En fazla 4 px köşe; kartta gölge yok, gölge yalnız pencerede | R21; İsviçre stiliyle de uyumlu. |
-| Hareket | GSAP scroll reveal | Kaydırma animasyonu yok; yalnızca 120–180 ms durum geçişleri, `prefers-reduced-motion` desteği | Yeni bağımlılık gerektirir; R21 kaydırma animasyonunu yasaklar. |
-| Form odağı | `outline: none` + gölge | Görünür 2 px odak halkası korunur | Erişilebilirlik (odak görünürlüğü). |
-| Sayfa kalıbı | Trust & Authority (logo/sertifika şeridi, "Contact Sales") | Kanıt: canlı hesaplanan rakamlar, metodoloji ve test bilgisi; birincil CTA "Canlı demoyu aç" | Gerçek müşteri logosu/sertifika yok; uydurma güven unsuru eklenmez. |
+| Zemin | `#F5F6F2` | `--color-canvas` | Sayfa zemini (logo paketindeki kâğıt beyazı) |
+| Yüzey | `#FFFFFF` | `--color-surface` | Kart, tablo, form |
+| Sakin yüzey | `#ECEEE8` | `--color-subtle` | Nötr rozet, tablo başlığı, hover |
+| Çizgi | `#DFE2DC` | `--color-line` | 1px ayırıcı ve kart kenarı |
+| Form kenarlığı | `#7C8591` | `--color-line-strong` | Kontrol kenarı (zemine en az 3:1) |
+| Marka laciverti | `#12233D` | `--color-navy` | Logo, başlıklar, birincil düğme, koyu bölümler |
+| Lacivert ikinci katman | `#23395A` | `--color-navy-soft` | Lacivert düğme hover, koyu zeminde kart |
+| Kenar çubuğu | `#0E1B2E` | `--color-sidebar` | Uygulama kenar çubuğu |
+| Kenar çubuğu çizgi / seçili / kontrol | `#1D2D45` / `#1B2C46` / `#34465F` | `--color-sidebar-line` / `-active` / `-control` | |
+| Kenar çubuğu metin / soluk / vurgu | `#B7C2D3` / `#8B97AB` / `#8FB0E3` | `--color-sidebar-text` / `-muted` / `-accent` | Koyu zeminde metin ve vurgu |
+| Lacivert üstü metin | `#B9C3D3` / `#9AA7BA` | `--color-on-navy` / `-muted` | Koyu bölüm ikincil metni |
+| Metin | `#18202C` | `--color-ink` | Gövde metni |
+| İkincil metin | `#56606E` | `--color-muted` | Açıklama, küçük etiket |
+| Soluk metin | `#636B78` | `--color-faint` | Kaynak, tarih (her açık zeminde ≥ 4,5:1) |
+| Vurgu | `#27559B` | `--color-accent` | Bağlantı, odak halkası, grafik ana serisi, BBB notu. Logoda kullanılmaz |
+| Vurgu hover / soft / çizgi | `#1F4680` / `#EDF2F9` / `#CBD8EC` | `--color-accent-hover` / `-soft` / `-line` | |
+| Olumlu | `#1E7B4F` (+ `#E7F2EC`, `#C9E1D4`) | `--color-positive` (`-soft`, `-line`) | A ve üstü not, onay |
+| Uyarı | `#8A5A0B` metin, `#B7791F` ikon/çubuk (+ `#F7EFE1`, `#ECDCBC`) | `--color-warning`, `--color-warning-mark` (`-soft`, `-line`) | BB/B notu, uyarı |
+| Olumsuz | `#B42318` (+ `#F8E8E6`, `#ECCAC6`, koyu zeminde `#F3B1AA`) | `--color-negative` (`-soft`, `-line`, `-on-dark`) | CCC ve altı, erken uyarı, red |
+| Değiştirilmiş hücre | `#FDF6E3` | `--color-edited` | Kaydedilmemiş parametre |
+| Grafik azalış | `#8FA1B8` | `--color-chart-down` | İkincil seri; 3:1 altında olduğu için her zaman çizgi stili veya etiketle |
+
+Not → ton: AAA/AA/A olumlu · BBB vurgu · BB/B uyarı · CCC ve altı olumsuz. Durum hiçbir zaman yalnızca renkle verilmez; yanında kelime veya ikon bulunur.
+
+## Tipografi
+
+- **IBM Plex Sans** (300/400/500/600/700, `@fontsource` ile yerel). **IBM Plex Mono** yalnızca formül ve hesap kodunda.
+- Sayılar Plex Sans + tabular rakam (`.num`). Küçük etiketler (`.label-caps`, 12px 500 `muted`) büyük harfe çevrilmez.
+- Büyük başlıklar ince ve sıkıdır: 300 ağırlık, `tracking-[-0.02em]`, `text-navy`. Logodaki "Alpha kalın / Analytica ince" karşıtlığı başlıkta 1–3 kelimelik 600 vurguyla tekrarlanır (ör. "Her sektör **kendi ölçüsüyle**."); başlık başına bir kez.
+- Ölçek: 12 / 13 / 14 / 16 / 18 / 20 / 24 / 32 / 48 / 68 px (`--text-display` 4.25rem, satır 1.04). 12px altı yok.
+
+## Boşluk, köşe, gölge
+
+- 8px ızgara; ayrım 1px çizgiyle.
+- Köşeler: `--radius-sm` 2px, `--radius-md` 3px (düğme, form), `--radius-lg` 4px (kart, pencere). 4px üstü yok; hap biçimi yok.
+- Gölge: kartlarda yok (`--shadow-card` boş). Yalnızca açılan pencere ve menüde `--shadow-pop: 0 10px 30px rgb(18 35 61 / 0.14)`.
+
+## Bileşenler (gerçek uygulama: `src/components/ui.tsx`)
+
+- **Düğme** (`Button`): `rounded-md`, `font-medium`, md 36px yükseklik (dokunmatikte min 44px). Varyantlar: `primary` lacivert zemin + beyaz yazı (hover `navy-soft`); `accent` vurgu zemini + beyaz; `secondary` beyaz yüzey + `line` kenar (hover `subtle`); `danger` beyaz yüzey + `negative` yazı; `ghost` saydam. Tanıtım sayfasındaki ana çağrı `ButtonPrimary`: 44px, lacivert.
+- **Kart** (`Card`): `rounded-lg border border-line bg-surface`, gölgesiz; başlık şeridi alt çizgiyle ayrılır, iç boşluk `px-5 py-4`.
+- **Harf notu rozeti** (`GradeBadge`): 600, tabular, 1px kenar, ton nottan türetilir (yukarıdaki eşleme).
+- **Pencere** (`Modal`): `shadow-pop`, odak içeride döner, Esc ile kapanır, kapanınca odak açan öğeye döner.
+- **Odak:** `:focus-visible` → 2px `accent` dış çizgi, 1px boşluk.
+
+## Logo
+
+- Dosyalar `src/assets/brand/` (Alpha Loop paketinin güvenli alanı kırpılmış yatay SVG'leri) ve `public/favicon.svg`; bileşen `src/components/Logo.tsx`.
+- Açık zeminde lacivert, koyu zeminde beyaz sürüm. Renk değiştirilmez, CSS filtresi/gölge eklenmez, esnetilmez; yatay logo en az 200px genişlikte. Dar alanda yalnızca sembol.
+- Logo IBM Plex ile yeniden dizilmez; SVG olduğu gibi kullanılır. Erişilebilir ad: "AlphaAnalytica".
+
+## Stil kuralları
+
+- **Görünüm:** sade, kurumsal, bol boşluk; banka iç yazılımı ciddiyeti.
+- **Tanıtım sayfası (R21):** açık zemin; çizgilerle ayrılmış liste ve tablolar. Renkli kutu içinde ikon, ikonlu kart ızgarası, numaralı bölüm etiketi, hap biçimli rozet, ızgara desenli zemin ve kaydırınca beliren animasyon kullanılmaz.
+- **Görseller:** gerçek demo ekranları; stok fotoğraf, robot/beyin/devre görseli, süs ikonu ve emoji yok. İkonlar lucide-react, metnin yanında, renkli kutusuz.
+- **Grafikler:** ana seri `accent`, ikincil `chart-down` + kesik çizgi; her grafikte metin özeti (`ChartFigure`); 4 noktadan az veride mini grafik yerine değer.
+- **Erişilebilirlik (R27):** metin ≥ 4,5:1, kontrol kenarı ve grafik serisi ≥ 3:1, "İçeriğe atla", `prefers-reduced-motion`, tıklama alanı ≥ 24px (dokunmatikte 44px).
+
+## Hareket
+
+- Yalnızca kısa durum geçişleri: `--duration-fast` 120ms, `--duration-base` 180ms (varsayılan geçiş 150ms). Kaydırmaya bağlı giriş animasyonu ve sürekli hareket yok; `prefers-reduced-motion` açıksa geçişler kapanır.

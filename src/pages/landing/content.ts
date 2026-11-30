@@ -288,7 +288,7 @@ export const RISKS: { risk: string; measure: string }[] = [
   },
 ]
 
-export const SLOGAN = 'Bilançonun ötesini görün.'
+export const SLOGAN = 'Her sektör kendi ölçüsüyle.'
 
 /** İletişim e-postası (R23). Boşken tanıtım sayfasının alt bilgisinde iletişim satırı gösterilmez. */
 export const CONTACT_EMAIL: string | null = null
