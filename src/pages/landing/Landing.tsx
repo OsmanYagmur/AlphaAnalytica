@@ -255,12 +255,12 @@ function Hero() {
     <section>
       <Container className="grid items-start gap-x-16 gap-y-12 pb-14 pt-12 sm:pt-20 lg:grid-cols-12 lg:pb-20">
         <div className="lg:col-span-7 lg:pt-6">
-          <p className="text-sm font-medium text-accent">Dinamik bilançolar ile risk analizi</p>
+          <p className="text-sm font-medium text-accent">Sektörel derecelendirme motoru</p>
           <h1 className="mt-5 text-5xl font-light leading-[1.04] tracking-[-0.02em] text-navy lg:text-display">
             Her sektör <span className="font-semibold">kendi ölçüsüyle</span>.
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-muted">
-            AlphaAnalytica, firmaların mizan ve beyanname verisini sektöre özgü alternatif veriyle birleştirir. Sezonsallığı ayıklar, diğer bankalardaki riskleri izler; skor, not, limit ve teminat önerisini gerekçesiyle üretir.
+            AlphaAnalytica, kredi kuruluşunun zaten topladığı mizan, beyanname ve KKB verisini her sektörün kendi kriterleri, sezonu ve kıyas değerleriyle derecelendirir; skor, not ve limiti gerekçesiyle üretir.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
             <ButtonPrimary onClick={openDemo}>Canlı demoyu aç</ButtonPrimary>
