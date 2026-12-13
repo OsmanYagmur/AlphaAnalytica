@@ -13,9 +13,9 @@ import type { Role } from '../../store/types'
 
 export interface TeamMember {
   name: string
-  /** Takımdaki unvanı (ör. "Team Lead & System Architect") */
+  /** Şirketteki unvanı (ör. "Kurucu Ortak & CEO") */
   role: string
-  /** Kartta unvanın üstünde küçük etiket (ör. "Takım Kaptanı") */
+  /** Kartta unvanın önünde küçük etiket (ör. "Danışman") */
   badge?: string
   /** Sorumluluk alanı; boş bırakılabilir */
   responsibility?: string
@@ -35,15 +35,14 @@ export const TEAM: TeamMember[] = [
     name: 'Osman Yağmur',
     photo: osmanPhoto,
     cv: 'osman-yagmur.pdf',
-    badge: 'Takım Kaptanı',
-    role: 'Team Lead & System Architect',
-    responsibility: 'Takım koordinasyonu, sistemin iskeleti ve iki teknik alanın birleştirilmesi',
+    role: 'Kurucu Ortak & CEO',
+    responsibility: 'Şirket ve ürün yönetimi, sistemin iskeleti ve iki teknik alanın birleştirilmesi',
     links: { linkedin: 'https://www.linkedin.com/in/osmanymr/', website: 'https://osmanyagmur.com' },
   },
   {
     name: 'Alp Hatipoğlu',
     photo: alpPhoto,
-    role: 'Data Engineering & Integration Lead',
+    role: 'Kurucu Ortak & CTO',
     responsibility: 'Veri kaynakları, API entegrasyonları, veri toplama ve veri hattı',
     links: { linkedin: 'https://www.linkedin.com/in/alp-hatipoglu' },
   },
